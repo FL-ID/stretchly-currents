@@ -1258,7 +1258,7 @@ function applyPendingProfileSwitch (shouldPlanNext) {
   // where you already are would only reset the cycle
   if (target === settings.get('activeProfile')) return false
   if (shouldPlanNext) {
-    switchProfile(target, true)
+    switchProfile(target, true, 'break')
     return true
   }
   // breaks are being stopped rather than planned (pause, app exclusions)
@@ -1351,8 +1351,10 @@ function switchProfile (name, reset = false, source = 'shortcut') {
     profile: name,
     color: profileColors(settings)[name],
     source,
-    // a break carries its own switch control; both are null between breaks
-    suppressed: Boolean(breakWins?.length || microbreakWins?.length),
+    // A break carries its own switch control, which has already said what is
+    // about to happen. 'break' covers the switch it asked for, which lands
+    // after the windows have closed and so would not be caught below.
+    suppressed: source === 'break' || Boolean(breakWins?.length || microbreakWins?.length),
     // getBounds reports nothing useful without a tray icon
     anchor: appIcon && !appIcon.isDestroyed() ? appIcon.getBounds() : null
   })
