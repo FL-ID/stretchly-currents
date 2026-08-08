@@ -43,7 +43,9 @@ function formatUnitAndValue (unit, value, i18next) {
       }
     }
   } else {
-    return i18next.t(`utils.${unit}`, { count: parseInt(value) })
+    // the Mini break interval steps in halves, so not every value is whole
+    const val = parseFloat(Number(value).toFixed(1))
+    return i18next.t(`utils.${unit}`, { count: val % 1 === 0 ? parseInt(val) : val })
   }
 }
 

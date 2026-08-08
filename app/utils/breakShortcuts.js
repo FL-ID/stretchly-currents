@@ -12,7 +12,8 @@ const shortcuts = {
   skipToNextScheduledBreakShortcut: null,
   skipToNextMiniBreakShortcut: null,
   skipToNextLongBreakShortcut: null,
-  resetBreaksShortcut: null
+  resetBreaksShortcut: null,
+  switchProfileShortcut: null
 }
 
 function calculateInterval (name, settings) {
@@ -53,6 +54,10 @@ function onShortcut ({ name, settings, log, breakPlanner, functions }) {
     case 'resetBreaksShortcut':
       log.info('Stretchly: resetting breaks by shortcut')
       functions.resetBreaks()
+      break
+    case 'switchProfileShortcut':
+      log.info('Stretchly: switching break profile by shortcut')
+      functions.switchProfile()
       break
     default: {
       log.info(`Stretchly: pausing breaks by shortcut (${name})`)

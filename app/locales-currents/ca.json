@@ -1,0 +1,31 @@
+{
+  "main": {
+    "mode": "Mode"
+  },
+  "break": {
+    "switchMode": "Canvia de mode: {{mode}}",
+    "switchingMode": "S'està canviant de mode: {{mode}}",
+    "switchModeTipUp": "Llisca cap amunt, s'aplicarà quan acabi aquesta pausa",
+    "switchModeTipDown": "Llisca cap avall, s'aplicarà quan acabi aquesta pausa",
+    "switchModeCancelTipUp": "Llisca cap amunt per cancel·lar",
+    "switchModeCancelTipDown": "Llisca cap avall per cancel·lar"
+  },
+  "preferences": {
+    "editingProfile": "S'està editant: {{mode}}",
+    "settings": {
+      "reverseSwipeDirection": "Inverteix la direcció del lliscament amb dos dits"
+    },
+    "theme": {
+      "nocturne": "Nocturn",
+      "aurora": "Aurora",
+      "trayModeIndicator": "Indicador de mode",
+      "trayIconThemeLabel": "Tema del logotip",
+      "trayIconThemeSystem": "Sistema",
+      "trayIconThemeLight": "Clar",
+      "trayIconThemeDark": "Fosc"
+    },
+    "about": {
+      "forkRepo": "Mostra aquest fork a GitHub"
+    }
+  }
+}

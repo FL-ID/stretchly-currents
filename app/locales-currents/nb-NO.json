@@ -1,0 +1,31 @@
+{
+  "main": {
+    "mode": "Modus"
+  },
+  "break": {
+    "switchMode": "Bytt modus: {{mode}}",
+    "switchingMode": "Bytter modus: {{mode}}",
+    "switchModeTipUp": "Sveip opp, trer i kraft når pausen slutter",
+    "switchModeTipDown": "Sveip ned, trer i kraft når pausen slutter",
+    "switchModeCancelTipUp": "Sveip opp for å avbryte",
+    "switchModeCancelTipDown": "Sveip ned for å avbryte"
+  },
+  "preferences": {
+    "editingProfile": "Redigerer: {{mode}}",
+    "settings": {
+      "reverseSwipeDirection": "Reverser retningen for to-fingers sveip"
+    },
+    "theme": {
+      "nocturne": "Nocturne",
+      "aurora": "Nordlys",
+      "trayModeIndicator": "Modusindikator",
+      "trayIconThemeLabel": "Logotema",
+      "trayIconThemeSystem": "System",
+      "trayIconThemeLight": "Lyst",
+      "trayIconThemeDark": "Mørkt"
+    },
+    "about": {
+      "forkRepo": "Se denne forken på GitHub"
+    }
+  }
+}

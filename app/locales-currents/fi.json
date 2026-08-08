@@ -1,0 +1,31 @@
+{
+  "main": {
+    "mode": "Tila"
+  },
+  "break": {
+    "switchMode": "Vaihda tila: {{mode}}",
+    "switchingMode": "Vaihdetaan tilaa: {{mode}}",
+    "switchModeTipUp": "Pyyhkäise ylös, tulee voimaan tauon päätyttyä",
+    "switchModeTipDown": "Pyyhkäise alas, tulee voimaan tauon päätyttyä",
+    "switchModeCancelTipUp": "Pyyhkäise ylös peruuttaaksesi",
+    "switchModeCancelTipDown": "Pyyhkäise alas peruuttaaksesi"
+  },
+  "preferences": {
+    "editingProfile": "Muokataan: {{mode}}",
+    "settings": {
+      "reverseSwipeDirection": "Käännä kahden sormen pyyhkäisyn suunta"
+    },
+    "theme": {
+      "nocturne": "Nocturne",
+      "aurora": "Revontulet",
+      "trayModeIndicator": "Tilan ilmaisin",
+      "trayIconThemeLabel": "Logon teema",
+      "trayIconThemeSystem": "Järjestelmä",
+      "trayIconThemeLight": "Vaalea",
+      "trayIconThemeDark": "Tumma"
+    },
+    "about": {
+      "forkRepo": "Näytä tämä fork GitHubissa"
+    }
+  }
+}

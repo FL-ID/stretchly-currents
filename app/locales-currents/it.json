@@ -1,0 +1,31 @@
+{
+  "main": {
+    "mode": "Modalità"
+  },
+  "break": {
+    "switchMode": "Cambia modalità: {{mode}}",
+    "switchingMode": "Cambio modalità: {{mode}}",
+    "switchModeTipUp": "Scorri verso l'alto, si applica al termine di questa pausa",
+    "switchModeTipDown": "Scorri verso il basso, si applica al termine di questa pausa",
+    "switchModeCancelTipUp": "Scorri verso l'alto per annullare",
+    "switchModeCancelTipDown": "Scorri verso il basso per annullare"
+  },
+  "preferences": {
+    "editingProfile": "Modifica di: {{mode}}",
+    "settings": {
+      "reverseSwipeDirection": "Inverti la direzione dello scorrimento con due dita"
+    },
+    "theme": {
+      "nocturne": "Notturno",
+      "aurora": "Aurora",
+      "trayModeIndicator": "Indicatore di modalità",
+      "trayIconThemeLabel": "Tema del logo",
+      "trayIconThemeSystem": "Sistema",
+      "trayIconThemeLight": "Chiaro",
+      "trayIconThemeDark": "Scuro"
+    },
+    "about": {
+      "forkRepo": "Vedi questo fork su GitHub"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "main": {
+    "mode": "Mode"
+  },
+  "break": {
+    "switchMode": "Changer de mode : {{mode}}",
+    "switchingMode": "Changement de mode : {{mode}}",
+    "switchModeTipUp": "Balayez vers le haut, appliqué à la fin de cette pause",
+    "switchModeTipDown": "Balayez vers le bas, appliqué à la fin de cette pause",
+    "switchModeCancelTipUp": "Balayez vers le haut pour annuler",
+    "switchModeCancelTipDown": "Balayez vers le bas pour annuler"
+  },
+  "preferences": {
+    "editingProfile": "Modification : {{mode}}",
+    "settings": {
+      "reverseSwipeDirection": "Inverser le sens du balayage à deux doigts"
+    },
+    "theme": {
+      "nocturne": "Nocturne",
+      "aurora": "Aurore",
+      "trayModeIndicator": "Indicateur de mode",
+      "trayIconThemeLabel": "Thème du logo",
+      "trayIconThemeSystem": "Système",
+      "trayIconThemeLight": "Clair",
+      "trayIconThemeDark": "Sombre"
+    },
+    "about": {
+      "forkRepo": "Voir ce fork sur GitHub"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "main": {
+    "mode": "Mod"
+  },
+  "break": {
+    "switchMode": "Modu değiştir: {{mode}}",
+    "switchingMode": "Mod değiştiriliyor: {{mode}}",
+    "switchModeTipUp": "yukarı kaydırın, bu mola bittiğinde uygulanır",
+    "switchModeTipDown": "aşağı kaydırın, bu mola bittiğinde uygulanır",
+    "switchModeCancelTipUp": "İptal etmek için yukarı kaydırın",
+    "switchModeCancelTipDown": "İptal etmek için aşağı kaydırın"
+  },
+  "preferences": {
+    "editingProfile": "Düzenleniyor: {{mode}}",
+    "settings": {
+      "reverseSwipeDirection": "İki parmakla kaydırma yönünü ters çevir"
+    },
+    "theme": {
+      "nocturne": "Noktürn",
+      "aurora": "Kutup ışığı",
+      "trayModeIndicator": "Mod göstergesi",
+      "trayIconThemeLabel": "Logo teması",
+      "trayIconThemeSystem": "Sistem",
+      "trayIconThemeLight": "Açık",
+      "trayIconThemeDark": "Koyu"
+    },
+    "about": {
+      "forkRepo": "Bu fork'u GitHub'da görüntüle"
+    }
+  }
+}

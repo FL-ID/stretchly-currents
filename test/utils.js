@@ -84,6 +84,7 @@ describe('Times formatters', function () {
     formatUnitAndValue('seconds', 150, i18next).should.equal('2.5 minutes')
     formatUnitAndValue('minutes', 5, i18next).should.equal('5 minutes')
     formatUnitAndValue('minutes', 1, i18next).should.equal('1 minute')
+    formatUnitAndValue('minutes', 22.5, i18next).should.equal('22.5 minutes')
     formatUnitAndValue('hours', 2, i18next).should.equal('2 hours')
     formatUnitAndValue('hours', 1, i18next).should.equal('1 hour')
   })

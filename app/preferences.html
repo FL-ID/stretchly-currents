@@ -78,6 +78,10 @@
       <label data-i18next="preferences.settings.monitorDnd" for="monitorDnd"></label>
     </div>
     <div>
+      <input type="checkbox" value="reverseSwipeDirection" id="reverseSwipeDirection">
+      <label data-i18next="currents:preferences.settings.reverseSwipeDirection" for="reverseSwipeDirection"></label>
+    </div>
+    <div>
       <hr />
     </div>
     <div>
@@ -147,225 +151,277 @@
     </div>
   </div>
   <div class="schedule hidden">
-    <div>
-      <span data-i18next="preferences.schedule.miniBreaks">
-      </span>
-    </div>
-    <div>
-      <p data-i18next="preferences.schedule.miniBreaksInfo">
-      </p>
-    </div>
-    <div>
-      <input type="checkbox" class="enabletype" value="microbreak" id="enableMiniBreaks">
-      <label data-i18next="preferences.schedule.enableMiniBreaks" for="enableMiniBreaks"></label>
-    </div>
-    <div>
-      <label data-i18next="preferences.schedule.breakFor" data-same-width-label for="miniBreakFor"></label>
-      <input type="range" min="10" max="600" step="10" list="tickmarksMiniBreakFor" name="microbreakDuration"
-        data-divisor="1000" id="miniBreakFor">
-      <datalist id="tickmarksMiniBreakFor">
-        <option value="10"></option>
-        <option value="20"></option>
-        <option value="30"></option>
-        <option value="40"></option>
-        <option value="50"></option>
-        <option value="60"></option>
-        <option value="80"></option>
-        <option value="120"></option>
-        <option value="180"></option>
-        <option value="240"></option>
-        <option value="300"></option>
-        <option value="360"></option>
-        <option value="420"></option>
-        <option value="480"></option>
-        <option value="540"></option>
-        <option value="600"></option>
-      </datalist>
-      <output data-unit="seconds"></output>
-    </div>
-    <div>
-      <label data-i18next="preferences.schedule.every" data-same-width-label for="miniBreakEvery"></label>
-      <input type="range" min="5" max="65" step="5" list="tickmarksMiniBreakEvery" name="microbreakInterval"
-        data-divisor="60000" id="miniBreakEvery">
-      <datalist id="tickmarksMiniBreakEvery">
-        <option value="10"></option>
-        <option value="20"></option>
-        <option value="30"></option>
-        <option value="40"></option>
-        <option value="50"></option>
-        <option value="60"></option>
-      </datalist>
-      <output data-unit="minutes"></output>
-    </div>
-    <div>
-      <input type="checkbox" value="microbreakNotification" id="showNotificationBeforeMiniBreak">
-      <label data-i18next="preferences.schedule.showNotificationBeforeMiniBreak"
-        for="showNotificationBeforeMiniBreak"></label>
-    </div>
-    <div>
-      <input type="checkbox" value="microbreakPostpone" id="enablePostponeMini">
-      <label data-i18next="preferences.schedule.enablePostponeMini" for="enablePostponeMini"></label>
-    </div>
-    <div>
-      <hr />
-    </div>
-    <div>
-      <span data-i18next="preferences.schedule.longBreaks">
-      </span>
-    </div>
-    <div>
-      <p data-i18next="preferences.schedule.longBreaksInfo">
-      </p>
-    </div>
-    <div>
-      <input type="checkbox" class="enabletype" value="break" id="enableLongBreaks">
-      <label data-i18next="preferences.schedule.enableLongBreaks" for="enableLongBreaks"></label>
-    </div>
-    <div>
-      <label data-i18next="preferences.schedule.breakFor" data-same-width-label for="longBreakFor"></label>
-      <input type="range" min="1" max="60" step="1" list="tickmarksLongBreakFor" name="breakDuration"
-        data-divisor="60000" id="longBreakFor">
-      <datalist id="tickmarksLongBreakFor">
-        <option value="10"></option>
-        <option value="20"></option>
-        <option value="30"></option>
-        <option value="40"></option>
-        <option value="50"></option>
-      </datalist>
-      <output data-unit="minutes"></output>
-    </div>
-    <div>
-      <label data-i18next="preferences.schedule.every" data-same-width-label for="longBreakEvery"></label>
-      <input type="range" min="1" max="30" step="1" list="tickmarksLongBreakEvery" name="breakInterval" data-divisor="1"
-        id="longBreakEvery">
-      <datalist id="tickmarksLongBreakEvery">
-        <option value="5"></option>
-        <option value="10"></option>
-        <option value="15"></option>
-        <option value="20"></option>
-        <option value="25"></option>
-        <option value="30"></option>
-      </datalist>
-      <output data-unit="minutes"></output>
-    </div>
-    <div>
-      <input type="checkbox" value="breakNotification" id="showNotificationBeforeLongBreak">
-      <label data-i18next="preferences.schedule.showNotificationBeforeLongBreak"
-        for="showNotificationBeforeLongBreak"></label>
-    </div>
-    <div>
-      <input type="checkbox" value="breakPostpone" id="enablePostponeLong">
-      <label data-i18next="preferences.schedule.enablePostponeLong" for="enablePostponeLong"></label>
-    </div>
-    <div data-strict-mode>
-      <hr />
-    </div>
-    <div data-strict-mode>
-      <span data-i18next="preferences.schedule.strictMode">
-      </span>
-    </div>
-    <div data-strict-mode>
-      <p data-i18next="preferences.schedule.strictModeInfo">
-      </p>
-    </div>
-    <div data-strict-mode>
-      <input type="checkbox" value="microbreakStrictMode" id="enableStrictMini">
-      <label data-i18next="preferences.schedule.enableStrictMini" for="enableStrictMini"></label>
-    </div>
-    <div data-strict-mode>
-      <input type="checkbox" value="breakStrictMode" id="enableStrictLong">
-      <label data-i18next="preferences.schedule.enableStrictLong" for="enableStrictLong"></label>
-    </div>
+    <!-- Three self contained groups. Each owns its grid, so its heading sits
+         in the left column whatever its body contains, and rows can be hidden
+         without moving anything in the groups around it. -->
+    <section class="group">
+      <div class="group-title">
+        <span data-i18next="preferences.schedule.miniBreaks"></span>
+      </div>
+      <div class="group-body">
+        <div>
+          <p data-i18next="preferences.schedule.miniBreaksInfo"></p>
+        </div>
+        <div>
+          <input type="checkbox" class="enabletype" value="microbreak" id="enableMiniBreaks">
+          <label data-i18next="preferences.schedule.enableMiniBreaks" for="enableMiniBreaks"></label>
+          <span class="editing-profile" data-editing-profile data-break-detail="mini"></span>
+        </div>
+        <div data-break-detail="mini">
+          <label data-i18next="preferences.schedule.breakFor" data-same-width-label for="miniBreakFor"></label>
+          <input type="range" min="10" max="600" step="10" list="tickmarksMiniBreakFor" name="microbreakDuration"
+            data-divisor="1000" id="miniBreakFor">
+          <datalist id="tickmarksMiniBreakFor">
+            <option value="10"></option>
+            <option value="20"></option>
+            <option value="30"></option>
+            <option value="40"></option>
+            <option value="50"></option>
+            <option value="60"></option>
+            <option value="80"></option>
+            <option value="120"></option>
+            <option value="180"></option>
+            <option value="240"></option>
+            <option value="300"></option>
+            <option value="360"></option>
+            <option value="420"></option>
+            <option value="480"></option>
+            <option value="540"></option>
+            <option value="600"></option>
+          </datalist>
+          <output data-unit="seconds"></output>
+        </div>
+        <div data-break-detail="mini">
+          <label data-i18next="preferences.schedule.every" data-same-width-label for="miniBreakEvery"></label>
+          <!-- half minute steps so Dive's 22.5 minutes is representable, otherwise
+               the slider shows 25 and saves 25 the moment it is dragged -->
+          <input type="range" min="5" max="65" step="2.5" list="tickmarksMiniBreakEvery" name="microbreakInterval"
+            data-divisor="60000" id="miniBreakEvery">
+          <datalist id="tickmarksMiniBreakEvery">
+            <option value="10"></option>
+            <option value="20"></option>
+            <option value="30"></option>
+            <option value="40"></option>
+            <option value="50"></option>
+            <option value="60"></option>
+          </datalist>
+          <output data-unit="minutes"></output>
+        </div>
+        <div data-break-detail="mini">
+          <input type="checkbox" value="microbreakNotification" id="showNotificationBeforeMiniBreak">
+          <label data-i18next="preferences.schedule.showNotificationBeforeMiniBreak"
+            for="showNotificationBeforeMiniBreak"></label>
+        </div>
+        <div data-break-detail="mini">
+          <input type="checkbox" value="microbreakPostpone" id="enablePostponeMini">
+          <label data-i18next="preferences.schedule.enablePostponeMini" for="enablePostponeMini"></label>
+        </div>
+      </div>
+    </section>
+
+    <hr class="group-separator" />
+
+    <section class="group">
+      <div class="group-title">
+        <span data-i18next="preferences.schedule.longBreaks"></span>
+      </div>
+      <div class="group-body">
+        <div>
+          <p data-i18next="preferences.schedule.longBreaksInfo"></p>
+        </div>
+        <div>
+          <input type="checkbox" class="enabletype" value="break" id="enableLongBreaks">
+          <label data-i18next="preferences.schedule.enableLongBreaks" for="enableLongBreaks"></label>
+          <span class="editing-profile" data-editing-profile data-break-detail="long"></span>
+        </div>
+        <div data-break-detail="long">
+          <label data-i18next="preferences.schedule.breakFor" data-same-width-label for="longBreakFor"></label>
+          <input type="range" min="1" max="60" step="1" list="tickmarksLongBreakFor" name="breakDuration"
+            data-divisor="60000" id="longBreakFor">
+          <datalist id="tickmarksLongBreakFor">
+            <option value="10"></option>
+            <option value="20"></option>
+            <option value="30"></option>
+            <option value="40"></option>
+            <option value="50"></option>
+          </datalist>
+          <output data-unit="minutes"></output>
+        </div>
+        <div data-break-detail="long">
+          <label data-i18next="preferences.schedule.every" data-same-width-label for="longBreakEvery"></label>
+          <input type="range" min="1" max="30" step="1" list="tickmarksLongBreakEvery" name="breakInterval"
+            data-divisor="1" id="longBreakEvery">
+          <datalist id="tickmarksLongBreakEvery">
+            <option value="5"></option>
+            <option value="10"></option>
+            <option value="15"></option>
+            <option value="20"></option>
+            <option value="25"></option>
+            <option value="30"></option>
+          </datalist>
+          <output data-unit="minutes"></output>
+        </div>
+        <div data-break-detail="long">
+          <input type="checkbox" value="breakNotification" id="showNotificationBeforeLongBreak">
+          <label data-i18next="preferences.schedule.showNotificationBeforeLongBreak"
+            for="showNotificationBeforeLongBreak"></label>
+        </div>
+        <div data-break-detail="long">
+          <input type="checkbox" value="breakPostpone" id="enablePostponeLong">
+          <label data-i18next="preferences.schedule.enablePostponeLong" for="enablePostponeLong"></label>
+        </div>
+      </div>
+    </section>
+
+    <hr class="group-separator" data-strict-mode />
+
+    <section class="group" data-strict-mode>
+      <div class="group-title">
+        <span data-i18next="preferences.schedule.strictMode"></span>
+      </div>
+      <div class="group-body">
+        <div>
+          <p data-i18next="preferences.schedule.strictModeInfo"></p>
+        </div>
+        <div data-break-detail="mini">
+          <input type="checkbox" value="microbreakStrictMode" id="enableStrictMini">
+          <label data-i18next="preferences.schedule.enableStrictMini" for="enableStrictMini"></label>
+        </div>
+        <div data-break-detail="long">
+          <input type="checkbox" value="breakStrictMode" id="enableStrictLong">
+          <label data-i18next="preferences.schedule.enableStrictLong" for="enableStrictLong"></label>
+        </div>
+      </div>
+    </section>
   </div>
   <div class="theme hidden">
-    <div>
-      <span data-i18next="preferences.theme.appearance">
-      </span>
-    </div>
-    <div class="appearance">
-      <input type="radio" value="#478484" name="mainColor" id="greenClouds">
-      <label data-i18next="preferences.theme.greenClouds" for="greenClouds"></label>
-    </div>
-    <div class="appearance">
-      <input type="radio" value="#633738" name="mainColor" id="autumnBeBlessed">
-      <label data-i18next="preferences.theme.autumnBeBlessed" for="autumnBeBlessed"></label>
-    </div>
-
-    <div class="appearance">
-      <input type="radio" value="#ffffff" name="mainColor" id="snowWhite">
-      <label data-i18next="preferences.theme.snowWhite" for="snowWhite"></label>
-    </div>
-    <div class="appearance">
-      <input type="radio" value="#1D1F21" name="mainColor" id="graphiteCrystal">
-      <label data-i18next="preferences.theme.graphiteCrystal" for="graphiteCrystal"></label>
-    </div>
-    <div class="appearance">
-      <input type="radio" value="#A49898" name="mainColor" id="coffeeKisses">
-      <label data-i18next="preferences.theme.coffeeKisses" for="coffeeKisses"></label>
-    </div>
-    <div class="appearance">
-      <input type="radio" value="#567890" name="mainColor" id="morningSwim">
-      <label data-i18next="preferences.theme.morningSwim" for="morningSwim"></label>
-    </div>
-    <div>
-      <input type="checkbox" value="transparentMode" id="enableTransparency">
-      <label data-i18next="preferences.theme.transparentMode" for="enableTransparency"></label>
-    </div>
-    <div>
-      <hr>
-    </div>
-    <div>
-      <span data-i18next="preferences.theme.sounds">
-      </span>
-    </div>
-    <div>
-      <input type="checkbox" class="negative" value="silentNotifications" id="enableSounds">
-      <label data-i18next="preferences.theme.enableSounds" for="enableSounds"></label>
-    </div>
-    <div class="sounds">
-      <input type="radio" value="crystal-glass" name="longBreakAudio" id="crystalGlass">
-      <label data-i18next="preferences.theme.crystalGlass" for="crystalGlass"></label>
-      <img src="images/preferences/speaker.png" data-has-dark-version alt="Play sound">
-    </div>
-    <div class="sounds">
-      <input type="radio" value="wind-chime" name="longBreakAudio" id="windChime">
-      <label data-i18next="preferences.theme.windChime" for="windChime"></label>
-      <img src="images/preferences/speaker.png" data-has-dark-version alt="Play sound">
-    </div>
-    <div class="sounds">
-      <input type="radio" value="tic-toc" name="longBreakAudio" id="ticToc">
-      <label data-i18next="preferences.theme.ticToc" for="ticToc"></label>
-      <img src="images/preferences/speaker.png" data-has-dark-version alt="Play sound">
-    </div>
-    <div class="sounds">
-      <input type="radio" value="reverie" name="longBreakAudio" id="reverie">
-      <label data-i18next="preferences.theme.reverie" for="reverie"></label>
-      <img src="images/preferences/speaker.png" data-has-dark-version alt="Play sound">
-    </div>
-    <div>
-      <hr>
-    </div>
-    <div>
-      <span data-i18next="preferences.theme.trayIcon">
-      </span>
-    </div>
-    <div>
-      <div class="has-select">
-        <select name="trayIconStyle" id="trayIconStyle">
-          <option value="default" data-i18next="preferences.theme.trayIconStyleDefault"></option>
-          <option value="time" data-i18next="preferences.theme.trayIconStyleTime"></option>
-          <option value="progress" data-i18next="preferences.theme.trayIconStyleProgress"></option>
-        </select>
+    <!-- self contained groups, each owning its grid, as on the schedule tab -->
+    <section class="group">
+      <div class="group-title">
+        <span data-i18next="preferences.theme.appearance"></span>
       </div>
-    </div>
-    <div>
-      <input type="radio" value="false" name="useMonochromeTrayIcon" id="colour">
-      <label data-i18next="preferences.theme.colour" for="colour"></label>
-    </div>
-    <div>
-      <input type="radio" value="true" name="useMonochromeTrayIcon" id="monochrome">
-      <label data-i18next="preferences.theme.monochrome" for="monochrome"></label>
-    </div>
+      <div class="group-body">
+        <div class="appearance-grid">
+          <div class="appearance">
+            <input type="radio" value="#478484" name="mainColor" id="greenClouds">
+            <label data-i18next="preferences.theme.greenClouds" for="greenClouds"></label>
+          </div>
+          <div class="appearance">
+            <input type="radio" value="#633738" name="mainColor" id="autumnBeBlessed">
+            <label data-i18next="preferences.theme.autumnBeBlessed" for="autumnBeBlessed"></label>
+          </div>
+          <div class="appearance">
+            <input type="radio" value="#ffffff" name="mainColor" id="snowWhite">
+            <label data-i18next="preferences.theme.snowWhite" for="snowWhite"></label>
+          </div>
+          <div class="appearance">
+            <input type="radio" value="#1D1F21" name="mainColor" id="graphiteCrystal">
+            <label data-i18next="preferences.theme.graphiteCrystal" for="graphiteCrystal"></label>
+          </div>
+          <div class="appearance">
+            <input type="radio" value="#A49898" name="mainColor" id="coffeeKisses">
+            <label data-i18next="preferences.theme.coffeeKisses" for="coffeeKisses"></label>
+          </div>
+          <div class="appearance">
+            <input type="radio" value="#567890" name="mainColor" id="morningSwim">
+            <label data-i18next="preferences.theme.morningSwim" for="morningSwim"></label>
+          </div>
+          <div class="appearance">
+            <input type="radio" value="#09204D" name="mainColor" id="nocturne">
+            <label data-i18next="currents:preferences.theme.nocturne" for="nocturne"></label>
+          </div>
+          <div class="appearance">
+            <input type="radio" value="#69A297" name="mainColor" id="aurora">
+            <label data-i18next="currents:preferences.theme.aurora" for="aurora"></label>
+          </div>
+        </div>
+        <div>
+          <!-- the break colours are per mode; the tray settings below are not -->
+          <span class="editing-profile" data-editing-profile></span>
+        </div>
+        <div>
+          <input type="checkbox" value="transparentMode" id="enableTransparency">
+          <label data-i18next="preferences.theme.transparentMode" for="enableTransparency"></label>
+        </div>
+      </div>
+    </section>
+    <section class="group">
+      <div class="group-title">
+        <span data-i18next="preferences.theme.sounds"></span>
+      </div>
+      <div class="group-body">
+        <div>
+          <input type="checkbox" class="negative" value="silentNotifications" id="enableSounds">
+          <label data-i18next="preferences.theme.enableSounds" for="enableSounds"></label>
+        </div>
+        <div class="sounds">
+          <input type="radio" value="crystal-glass" name="longBreakAudio" id="crystalGlass">
+          <label data-i18next="preferences.theme.crystalGlass" for="crystalGlass"></label>
+          <img src="images/preferences/speaker.png" data-has-dark-version alt="Play sound">
+        </div>
+        <div class="sounds">
+          <input type="radio" value="wind-chime" name="longBreakAudio" id="windChime">
+          <label data-i18next="preferences.theme.windChime" for="windChime"></label>
+          <img src="images/preferences/speaker.png" data-has-dark-version alt="Play sound">
+        </div>
+        <div class="sounds">
+          <input type="radio" value="tic-toc" name="longBreakAudio" id="ticToc">
+          <label data-i18next="preferences.theme.ticToc" for="ticToc"></label>
+          <img src="images/preferences/speaker.png" data-has-dark-version alt="Play sound">
+        </div>
+        <div class="sounds">
+          <input type="radio" value="reverie" name="longBreakAudio" id="reverie">
+          <label data-i18next="preferences.theme.reverie" for="reverie"></label>
+          <img src="images/preferences/speaker.png" data-has-dark-version alt="Play sound">
+        </div>
+      </div>
+    </section>
+    <section class="group">
+      <div class="group-title">
+        <span data-i18next="preferences.theme.trayIcon"></span>
+      </div>
+      <div class="group-body">
+        <div>
+          <div class="has-select">
+            <select name="trayIconStyle" id="trayIconStyle">
+              <option value="default" data-i18next="preferences.theme.trayIconStyleDefault"></option>
+              <option value="time" data-i18next="preferences.theme.trayIconStyleTime"></option>
+              <option value="progress" data-i18next="preferences.theme.trayIconStyleProgress"></option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <input type="radio" value="false" name="useMonochromeTrayIcon" id="colour">
+          <label data-i18next="preferences.theme.colour" for="colour"></label>
+        </div>
+        <div>
+          <input type="radio" value="true" name="useMonochromeTrayIcon" id="monochrome">
+          <label data-i18next="preferences.theme.monochrome" for="monochrome"></label>
+        </div>
+        <div data-tray-indicator>
+          <input type="checkbox" value="trayModeIndicator" id="trayModeIndicator">
+          <label data-i18next="currents:preferences.theme.trayModeIndicator" for="trayModeIndicator"></label>
+        </div>
+        <!-- only worth asking about once the dot is on: it exists because a
+             coloured icon cannot work out the menu bar's shade for itself -->
+        <div data-tray-indicator-options>
+          <label data-i18next="currents:preferences.theme.trayIconThemeLabel" for="trayIconThemeSource"></label>
+        </div>
+        <div data-tray-indicator-options>
+          <div class="has-select">
+            <!-- The stored values describe the menu bar; the labels describe
+                 the logo, which is what you are looking at when you come here.
+                 They are therefore deliberately crossed: a light logo is what
+                 you want on a dark menu bar. -->
+            <select name="trayIconThemeSource" id="trayIconThemeSource">
+              <option value="system" data-i18next="currents:preferences.theme.trayIconThemeSystem"></option>
+              <option value="dark" data-i18next="currents:preferences.theme.trayIconThemeLight"></option>
+              <option value="light" data-i18next="currents:preferences.theme.trayIconThemeDark"></option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
   <div class="about hidden">
     <div>
@@ -428,6 +484,10 @@
     <div>
       <span data-i18next="preferences.about.designedBy"></span>
       (<a href="http://www.colinshanley.com/">www.colinshanley.com</a>)
+    </div>
+    <div class="fork-note">
+      <span data-i18next="currents:preferences.about.forkOf"></span>
+      <a data-i18next="currents:preferences.about.forkRepo" href="https://github.com/FL-ID/stretchly-currents"></a>
     </div>
   </div>
   <div class="heart hidden">

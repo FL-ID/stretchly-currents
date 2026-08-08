@@ -1,6 +1,6 @@
 import {
   app, nativeTheme, BrowserWindow, Menu, ipcMain,
-  screen, shell, dialog, globalShortcut, Tray,
+  screen, shell, dialog, globalShortcut, nativeImage, Tray,
   powerMonitor
 } from 'electron'
 import { EventEmitter } from 'node:events'
@@ -27,6 +27,11 @@ import { UntilMorning } from './utils/untilMorning.js'
 import AutostartManager from './utils/autostartManager.js'
 import Command from './utils/commands.js'
 import { registerBreakShortcuts } from './utils/breakShortcuts.js'
+import { PROFILE_KEYS, PROFILE_NAMES, applyProfile, isProfile, otherProfile, profileColors } from './utils/profiles.js'
+import AutoProfileManager from './utils/autoProfile.js'
+import createModeHud from './utils/modeHud.js'
+import { fadeWindowIn } from './utils/fadeWindow.js'
+import { indicatorColors } from './utils/indicatorColor.js'
 import defaultSettings from './utils/defaultSettings.js'
 import StatusMessages from './utils/statusMessages.js'
 import DisplayManager from './utils/displayManager.js'
@@ -43,14 +48,15 @@ process.on('uncaughtException', (err, _) => {
   handlingUncaughtException = true
   const dialogOpts = {
     type: 'error',
-    title: 'Stretchly',
-    message: 'An error occurred while running Stretchly and it will now quit. To report the issue, click Report.',
+    title: 'Stretchly Currents',
+    message: 'An error occurred while running Stretchly Currents and it will now quit. To report the issue, click Report.',
     buttons: ['Report', 'OK']
   }
   dialog.showMessageBox(dialogOpts).then(async (returnValue) => {
     if (returnValue.response === 0) {
       try {
-        await shell.openExternal('https://github.com/hovancik/stretchly/issues')
+        // this fork's tracker: a crash may be in code the original does not have
+        await shell.openExternal('https://github.com/FL-ID/stretchly-currents/issues')
       } catch (error) {
         log.error(error)
       }
@@ -88,10 +94,15 @@ let pausedForSuspendOrLock = false
 let nextIdea = null
 let danger = 0
 let updateChecker
-let currentTrayIconPath = null
+let currentTrayIconKey = null
+let trayIconRequestId = 0
+const pendingTrayIcons = new Map()
 let currentTrayMenuTemplate = null
 let trayUpdateIntervalObj = null
 let endBreakShortcutSupported
+let pendingProfileSwitch = null
+let autoProfileManager = null
+const modeHud = createModeHud(__dirname)
 
 if (insideWindowsPortable()) {
   const portableDataPath = join(process.env.PORTABLE_EXECUTABLE_DIR, 'Data')
@@ -218,6 +229,7 @@ app.on('before-quit', (event) => {
     event.preventDefault()
   } else {
     globalShortcut.unregisterAll()
+    modeHud.destroy()
     // Clean up D-Bus connections
     if (autostartManager) {
       autostartManager.disconnect()
@@ -361,7 +373,9 @@ async function initialize (isAppStart = true) {
     breakPlanner.nextBreak()
     breakPlanner.on('startMicrobreakNotification', () => { startMicrobreakNotification() })
     breakPlanner.on('startBreakNotification', () => { startBreakNotification() })
-    breakPlanner.on('startMicrobreak', () => { startMicrobreak() })
+    // an always-on-top window of ours interferes with moving a kiosk break
+    // into its own Space
+    breakPlanner.on('startMicrobreak', () => { modeHud.destroy(); startMicrobreak() })
     breakPlanner.on('finishMicrobreak', (shouldPlaySound, shouldPlanNext) => {
       if (settings.get('miniBreakManualFinish')) {
         enterMiniBreakManualContinuation(shouldPlaySound)
@@ -370,7 +384,7 @@ async function initialize (isAppStart = true) {
       decreaseDanger(1)
       finishMicrobreak(shouldPlaySound, shouldPlanNext)
     })
-    breakPlanner.on('startBreak', () => { startBreak() })
+    breakPlanner.on('startBreak', () => { modeHud.destroy(); startBreak() })
     breakPlanner.on('finishBreak', (shouldPlaySound, shouldPlanNext) => {
       if (settings.get('longBreakManualFinish')) {
         enterLongBreakManualContinuation(shouldPlaySound)
@@ -383,9 +397,12 @@ async function initialize (isAppStart = true) {
     breakPlanner.on('updateToolTip', function () {
       updateTray()
     })
+    autoProfileManager = new AutoProfileManager(settings)
+    autoProfileManager.on('switchProfile', (name) => { switchProfile(name, false, 'auto') })
   } else {
     breakPlanner.clear()
     breakPlanner.appExclusionsManager.reinitialize(settings)
+    if (autoProfileManager) autoProfileManager.reinitialize(settings)
     breakPlanner.doNotDisturb(settings.get('monitorDnd'))
     breakPlanner.naturalBreaks(settings.get('naturalBreaks'))
     breakPlanner.nextBreak()
@@ -396,6 +413,16 @@ async function initialize (isAppStart = true) {
     settings
   })
 
+  if (!settings.get('_migratedSwipeDirection')) {
+    // the two settings are opposites: one described the system, one describes
+    // the wanted behaviour
+    if (settings.has('naturalScrolling')) {
+      settings.set('reverseSwipeDirection', !settings.get('naturalScrolling'))
+      settings.delete('naturalScrolling')
+      log.info(`Stretchly: migrated naturalScrolling to reverseSwipeDirection=${settings.get('reverseSwipeDirection')}`)
+    }
+    settings.set('_migratedSwipeDirection', true)
+  }
   if (!settings.get('_migratedOpenAtLogin')) {
     // one time migration with 1.20 or after
     settings.set('openAtLogin', await autostartManager.autoLaunchStatus())
@@ -462,7 +489,7 @@ async function initialize (isAppStart = true) {
     log,
     globalShortcut,
     breakPlanner,
-    functions: { pauseBreaks, resumeBreaks, skipToBreak, skipToMicrobreak, resetBreaks }
+    functions: { pauseBreaks, resumeBreaks, skipToBreak, skipToMicrobreak, resetBreaks, switchProfile: toggleProfile }
   })
 
   updateTray()
@@ -475,8 +502,18 @@ function startI18next () {
       lng: settings.get('language'),
       fallbackLng: 'en',
       debug: !app.isPackaged,
+      // This fork's strings live in their own namespace and their own
+      // directory, so that app/locales/ stays byte identical to upstream.
+      // Those files are rewritten constantly by upstream's Weblate, and a key
+      // added to one of them makes every future merge a conflict.
+      ns: ['translation', 'currents'],
+      defaultNS: 'translation',
       backend: {
-        loadPath: join(__dirname, '/locales/{{lng}}.json'),
+        // i18next-fs-backend calls this with plain strings, not the arrays the
+        // http backend passes
+        loadPath: (language, namespace) => namespace === 'currents'
+          ? join(__dirname, '/locales-currents/{{lng}}.json')
+          : join(__dirname, '/locales/{{lng}}.json'),
         jsonIndent: 2
       }
     }, function (err, t) {
@@ -612,6 +649,10 @@ function startProcessWin () {
   processWin.webContents.loadURL(modalPath)
   processWin.webContents.once('ready-to-show', () => {
     planVersionCheck()
+  })
+  // it composites the tray icon, which cannot be drawn until it is listening
+  processWin.webContents.once('did-finish-load', () => {
+    updateTray()
   })
 }
 
@@ -840,7 +881,11 @@ function startMicrobreak () {
       }
     }
 
-    if (settings.get('fullscreen') && process.platform !== 'darwin') {
+    // Sized to the display on macOS too. A kiosk window is expanded after
+    // being shown, and this fork paints before showing, so anything smaller is
+    // visibly scaled up with its contents.
+    if (settings.get('fullscreen') &&
+      (process.platform !== 'darwin' || !showBreaksAsRegularWindows)) {
       windowOptions.width = displayManager.getDisplayWidth(localDisplayId)
       windowOptions.height = displayManager.getDisplayHeight(localDisplayId)
       windowOptions.x = displayManager.getDisplayX(localDisplayId, 0, true)
@@ -853,6 +898,10 @@ function startMicrobreak () {
     let microbreakWinLocal = new BrowserWindow(windowOptions)
     // seems to help with multiple-displays problems
     microbreakWinLocal.setSize(windowOptions.width, windowOptions.height)
+    // starts invisible so fadeWindowIn has somewhere to come from
+    if (process.platform === 'darwin' && settings.get('breakCover') === 'cover') {
+      microbreakWinLocal.setOpacity(0)
+    }
 
     microbreakWinLocal.once('ready-to-show', () => {
       log.info('Stretchly: ready-to-show fired')
@@ -875,7 +924,14 @@ function startMicrobreak () {
         } else {
           microbreakWinLocal.setMinimizable(false)
           microbreakWinLocal.setClosable(false)
-          microbreakWinLocal.setKiosk(settings.get('fullscreen'))
+          // 'cover' covers the screen without taking a Space, so there is no
+          // transition to animate — hence the fade
+          if (settings.get('breakCover') === 'cover') {
+            microbreakWinLocal.setSimpleFullScreen(settings.get('fullscreen'))
+            fadeWindowIn(microbreakWinLocal)
+          } else {
+            microbreakWinLocal.setKiosk(settings.get('fullscreen'))
+          }
         }
       }
       if (localDisplayId === emitOnId) {
@@ -1009,7 +1065,11 @@ function startBreak () {
       }
     }
 
-    if (settings.get('fullscreen') && process.platform !== 'darwin') {
+    // Sized to the display on macOS too. A kiosk window is expanded after
+    // being shown, and this fork paints before showing, so anything smaller is
+    // visibly scaled up with its contents.
+    if (settings.get('fullscreen') &&
+      (process.platform !== 'darwin' || !showBreaksAsRegularWindows)) {
       windowOptions.width = displayManager.getDisplayWidth(localDisplayId)
       windowOptions.height = displayManager.getDisplayHeight(localDisplayId)
       windowOptions.x = displayManager.getDisplayX(localDisplayId, 0, true)
@@ -1022,6 +1082,10 @@ function startBreak () {
     let breakWinLocal = new BrowserWindow(windowOptions)
     // seems to help with multiple-displays problems
     breakWinLocal.setSize(windowOptions.width, windowOptions.height)
+    // starts invisible so fadeWindowIn has somewhere to come from
+    if (process.platform === 'darwin' && settings.get('breakCover') === 'cover') {
+      breakWinLocal.setOpacity(0)
+    }
 
     breakWinLocal.once('ready-to-show', () => {
       log.info('Stretchly: ready-to-show fired')
@@ -1044,7 +1108,14 @@ function startBreak () {
         } else {
           breakWinLocal.setMinimizable(false)
           breakWinLocal.setClosable(false)
-          breakWinLocal.setKiosk(settings.get('fullscreen'))
+          // 'cover' covers the screen without taking a Space, so there is no
+          // transition to animate — hence the fade
+          if (settings.get('breakCover') === 'cover') {
+            breakWinLocal.setSimpleFullScreen(settings.get('fullscreen'))
+            fadeWindowIn(breakWinLocal)
+          } else {
+            breakWinLocal.setKiosk(settings.get('fullscreen'))
+          }
         }
       }
       if (localDisplayId === emitOnId) {
@@ -1156,18 +1227,43 @@ function finishMicrobreak (shouldPlaySound = true, shouldPlanNext = true) {
   } else {
     breakPlanner.clear()
   }
+  if (applyPendingProfileSwitch(shouldPlanNext)) return
   updateTray()
 }
 
 function finishBreak (shouldPlaySound = true, shouldPlanNext = true) {
   breakWins = breakComplete(shouldPlaySound, breakWins, 'long')
   log.info(`Stretchly: finishing Long break (shouldPlanNext: ${shouldPlanNext})`)
+  // the Long break the override was waiting for has now been and gone
+  if (autoProfileManager) autoProfileManager.clearOverride()
   if (shouldPlanNext) {
     breakPlanner.nextBreak()
   } else {
     breakPlanner.clear()
   }
+  if (applyPendingProfileSwitch(shouldPlanNext)) return
   updateTray()
+}
+
+// Applies a switch requested from a break window, once that break ends. It
+// resets cleanly, as there is no partial cycle left to preserve. The request is
+// an intent about modes rather than about one break, so it survives postponing,
+// skipping and resetting: it lives until applied or cancelled.
+// Returns true when it took over planning the next break.
+function applyPendingProfileSwitch (shouldPlanNext) {
+  if (!pendingProfileSwitch) return false
+  const target = pendingProfileSwitch
+  pendingProfileSwitch = null
+  // the mode may have been reached another way meanwhile, and switching to
+  // where you already are would only reset the cycle
+  if (target === settings.get('activeProfile')) return false
+  if (shouldPlanNext) {
+    switchProfile(target, true)
+    return true
+  }
+  // breaks are being stopped rather than planned (pause, app exclusions)
+  applyProfile(settings, target)
+  return false
 }
 
 function postponeMicrobreak () {
@@ -1236,6 +1332,44 @@ function resetBreaks () {
   breakPlanner.reset()
   log.info('Stretchly: resetting breaks')
   updateTray()
+}
+
+function switchProfile (name, reset = false, source = 'shortcut') {
+  // picking the mode you are already in is not a switch: it would re-plan the
+  // break being counted down and announce a change that never happened
+  if (name === settings.get('activeProfile')) return
+  if (!applyProfile(settings, name)) {
+    log.warn(`Stretchly: not switching to unknown profile '${name}'`)
+    return
+  }
+  // anything that is not the rules acting on their own counts as manual
+  if (source !== 'auto' && autoProfileManager) {
+    autoProfileManager.noteManualSwitch(name)
+  }
+  log.info(`Stretchly: switching to '${name}' profile (reset: ${reset}, source: ${source})`)
+  modeHud.show({
+    profile: name,
+    color: profileColors(settings)[name],
+    source,
+    // a break carries its own switch control; both are null between breaks
+    suppressed: Boolean(breakWins?.length || microbreakWins?.length),
+    // getBounds reports nothing useful without a tray icon
+    anchor: appIcon && !appIcon.isDestroyed() ? appIcon.getBounds() : null
+  })
+  // its break controls now write to a different profile than the one they show
+  if (preferencesWin) {
+    preferencesWin.webContents.send('profile-changed')
+  }
+  if (reset) {
+    resetBreaks()
+  } else {
+    breakPlanner.switchProfileTiming()
+    updateTray()
+  }
+}
+
+function toggleProfile () {
+  switchProfile(otherProfile(settings.get('activeProfile')))
 }
 
 function calculateBackgroundColor (color) {
@@ -1361,12 +1495,7 @@ function updateTray () {
     }
 
     updateToolTip()
-
-    const newTrayIconPath = trayIconPath()
-    if (newTrayIconPath !== currentTrayIconPath) {
-      appIcon.setImage(newTrayIconPath)
-      currentTrayIconPath = newTrayIconPath
-    }
+    updateTrayImage()
 
     const newTrayMenuTemplate = getTrayMenuTemplate()
     if (JSON.stringify(newTrayMenuTemplate) !== JSON.stringify(currentTrayMenuTemplate)) {
@@ -1377,6 +1506,73 @@ function updateTray () {
   }
 }
 
+// Asks the hidden window to composite the icon, the main process having no
+// canvas. Resolves with null on failure, so the caller can fall back to the
+// plain icon rather than leave the tray empty.
+function requestTrayIcon (request) {
+  // nothing is listening until the hidden window has run its script
+  if (!processWin || processWin.isDestroyed() || processWin.webContents.isLoading()) {
+    return Promise.resolve(null)
+  }
+  return new Promise((resolve) => {
+    const id = ++trayIconRequestId
+    const done = (rendered) => {
+      clearTimeout(timeout)
+      pendingTrayIcons.delete(id)
+      resolve(rendered)
+    }
+    const timeout = setTimeout(() => {
+      log.warn('Stretchly: timed out rendering the tray icon')
+      done(null)
+    }, 2000)
+    pendingTrayIcons.set(id, done)
+    processWin.webContents.send('render-tray-icon', { ...request, id })
+  })
+}
+
+async function updateTrayImage () {
+  const iconPath = trayIconPath()
+  // a coloured dot means giving up template mode, which is macOS-only regardless
+  const withIndicator = settings.get('trayModeIndicator') && process.platform === 'darwin'
+  const monochrome = settings.get('useMonochromeTrayIcon')
+  // the shade holds while the menu is open, as no other menu bar icon inverts
+  const darkBackground = trayIconUseDarkColors()
+  // the dot is drawn from both profiles' colours, not just the active one, so
+  // a change to either has to redraw it
+  const colors = profileColors(settings)
+  const active = settings.get('activeProfile')
+  const key = withIndicator
+    ? [iconPath, colors.dive, colors.surface, active, monochrome, darkBackground].join('|')
+    : iconPath
+  if (key === currentTrayIconKey) return
+  currentTrayIconKey = key
+
+  if (!withIndicator) {
+    appIcon.setImage(iconPath)
+    return
+  }
+
+  const rendered = await requestTrayIcon({
+    source: `file://${iconPath}`,
+    sourceHiDpi: `file://${iconPath.replace(/\.png$/, '@2x.png')}`,
+    dotColor: indicatorColors(colors)[active],
+    glyphColor: monochrome ? (darkBackground ? '#FFFFFF' : '#000000') : null
+  })
+  // another update overtook this one while it was being drawn
+  if (currentTrayIconKey !== key || !appIcon) return
+  if (!rendered) {
+    appIcon.setImage(iconPath)
+    // forget the key so the next update tries again rather than settling for
+    // the plain icon until something else changes
+    currentTrayIconKey = null
+    return
+  }
+  const image = nativeImage.createEmpty()
+  image.addRepresentation({ scaleFactor: rendered.scaleFactor, dataURL: rendered.dataURL })
+  image.setTemplateImage(false)
+  appIcon.setImage(image)
+}
+
 function getTrayMenuTemplate () {
   const trayMenu = []
 
@@ -1384,7 +1580,7 @@ function getTrayMenuTemplate () {
     trayMenu.push({
       label: i18next.t('main.downloadLatestVersion'),
       click: function () {
-        shell.openExternal('https://hovancik.net/stretchly/downloads')
+        shell.openExternal('https://github.com/FL-ID/stretchly-currents/releases')
       }
     }, {
       type: 'separator'
@@ -1502,6 +1698,19 @@ function getTrayMenuTemplate () {
   }
 
   trayMenu.push({
+    label: i18next.t('currents:main.mode'),
+    submenu: PROFILE_NAMES.map(name => ({
+      label: i18next.t(`currents:main.profiles.${name}`),
+      type: 'radio',
+      checked: settings.get('activeProfile') === name,
+      click: function () {
+        // already visible: the menu was open and the radio moved
+        switchProfile(name, false, 'menu')
+      }
+    }))
+  })
+
+  trayMenu.push({
     type: 'separator'
   }, {
     label: i18next.t('main.preferences'),
@@ -1539,6 +1748,7 @@ function getTrayMenuTemplate () {
 
 function updateToolTip () {
   let trayMessage = i18next.t('main.toolTipHeader')
+  trayMessage += `\n${i18next.t('currents:main.mode')}: ${i18next.t(`currents:main.profiles.${settings.get('activeProfile')}`)}`
   const message = new StatusMessages({
     breakPlanner,
     settings,
@@ -1590,6 +1800,29 @@ ipcMain.on('finish-long-break', function (event, shouldPlaySound, manualAwaiting
   finishBreak(shouldPlaySound)
 })
 
+ipcMain.handle('pending-profile-switch', () => pendingProfileSwitch)
+
+ipcMain.on('switch-profile-after-break', function (event, profile) {
+  if (!profile) {
+    pendingProfileSwitch = null
+    log.info('Stretchly: switch mode cancelled during break')
+  } else {
+    pendingProfileSwitch = isProfile(profile) ? profile : otherProfile(settings.get('activeProfile'))
+    log.info(`Stretchly: switch mode requested during break (to '${pendingProfileSwitch}')`)
+  }
+  broadcastPendingProfileSwitch()
+})
+
+// keeps every break window in step, so a switch asked for on one monitor shows
+// on all of them
+function broadcastPendingProfileSwitch () {
+  for (const window of [...(breakWins || []), ...(microbreakWins || [])]) {
+    if (window && !window.isDestroyed()) {
+      window.webContents.send('profile-switch-pending', pendingProfileSwitch)
+    }
+  }
+}
+
 ipcMain.on('save-setting', function (event, key, value) {
   if (key === 'naturalBreaks') {
     breakPlanner.naturalBreaks(value)
@@ -1636,9 +1869,23 @@ ipcMain.on('save-setting', function (event, key, value) {
     log.info('Stretchly: danger reset after disabling breakHealthMode')
   }
 
+  // the Preferences controls edit whichever profile is active
+  if (PROFILE_KEYS.includes(key)) {
+    const activeProfile = settings.get('activeProfile')
+    settings.set(`profiles.${activeProfile}.${key}`, value)
+    if (key === 'mainColor') {
+      settings.set(`profiles.${activeProfile}.miniBreakColor`, value)
+    }
+  }
+
   settings.set(key, value)
 
   updateTray()
+})
+
+ipcMain.on('tray-icon-rendered', (event, id, rendered) => {
+  const done = pendingTrayIcons.get(id)
+  if (done) done(rendered)
 })
 
 ipcMain.on('update-tray', function (event) {

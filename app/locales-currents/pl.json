@@ -1,0 +1,31 @@
+{
+  "main": {
+    "mode": "Tryb"
+  },
+  "break": {
+    "switchMode": "Zmień tryb: {{mode}}",
+    "switchingMode": "Zmiana trybu: {{mode}}",
+    "switchModeTipUp": "Przesuń w górę, zadziała po zakończeniu tej przerwy",
+    "switchModeTipDown": "Przesuń w dół, zadziała po zakończeniu tej przerwy",
+    "switchModeCancelTipUp": "Przesuń w górę, aby anulować",
+    "switchModeCancelTipDown": "Przesuń w dół, aby anulować"
+  },
+  "preferences": {
+    "editingProfile": "Edytowanie: {{mode}}",
+    "settings": {
+      "reverseSwipeDirection": "Odwróć kierunek przesunięcia dwoma palcami"
+    },
+    "theme": {
+      "nocturne": "Nokturn",
+      "aurora": "Zorza polarna",
+      "trayModeIndicator": "Wskaźnik trybu",
+      "trayIconThemeLabel": "Motyw logo",
+      "trayIconThemeSystem": "Systemowy",
+      "trayIconThemeLight": "Jasny",
+      "trayIconThemeDark": "Ciemny"
+    },
+    "about": {
+      "forkRepo": "Zobacz ten fork na GitHubie"
+    }
+  }
+}

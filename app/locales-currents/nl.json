@@ -1,0 +1,31 @@
+{
+  "main": {
+    "mode": "Modus"
+  },
+  "break": {
+    "switchMode": "Modus wisselen: {{mode}}",
+    "switchingMode": "Modus wordt gewisseld: {{mode}}",
+    "switchModeTipUp": "Veeg omhoog, wordt toegepast als deze pauze eindigt",
+    "switchModeTipDown": "Veeg omlaag, wordt toegepast als deze pauze eindigt",
+    "switchModeCancelTipUp": "Veeg omhoog om te annuleren",
+    "switchModeCancelTipDown": "Veeg omlaag om te annuleren"
+  },
+  "preferences": {
+    "editingProfile": "Bewerken: {{mode}}",
+    "settings": {
+      "reverseSwipeDirection": "Richting van tweevingerveeg omkeren"
+    },
+    "theme": {
+      "nocturne": "Nocturne",
+      "aurora": "Aurora",
+      "trayModeIndicator": "Modusindicator",
+      "trayIconThemeLabel": "Logothema",
+      "trayIconThemeSystem": "Systeem",
+      "trayIconThemeLight": "Licht",
+      "trayIconThemeDark": "Donker"
+    },
+    "about": {
+      "forkRepo": "Bekijk deze fork op GitHub"
+    }
+  }
+}

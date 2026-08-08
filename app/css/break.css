@@ -70,9 +70,20 @@ body.break-health-mode {
 }
 
 .breaks > :nth-child(2) {
+  align-items: center;
+  display: flex;
   font-size: 18px;
+  gap: 40px;
+  justify-content: center;
   letter-spacing: 0.26px;
   line-height: 18px;
+}
+
+/* flex centres the icon on the text instead of dropping it to the baseline */
+.breaks > :nth-child(2) > a {
+  align-items: center;
+  display: inline-flex;
+  gap: 10px;
 }
 
 .breaks > :nth-child(2) > a:hover {
@@ -83,17 +94,96 @@ body.break-health-mode {
   /* https://codepen.io/sosuke/pen/Pjoqqp */
   filter: invert(100%) sepia(100%) saturate(0%) hue-rotate(288deg) brightness(102%) contrast(102%);
   height: 20px;
-  padding-left: 20px;
+  transition: opacity 150ms ease-in-out;
   width: 20px;
-}
-
-body[dir=rtl] .breaks > :nth-child(2) > a img {
-  padding-left: 0;
-  padding-right: 20px;
 }
 
 .breaks > :nth-child(2) > a:hover img {
   filter: invert(87%) sepia(71%) saturate(3206%) hue-rotate(359deg) brightness(101%) contrast(103%);
+}
+
+.breaks > :nth-child(2) > #switch-mode.requested,
+.breaks > :nth-child(2) > #switch-mode.requested:hover {
+  color: inherit;
+  opacity: 0.6;
+}
+
+/* The label and the scene move as one object: same direction, same duration,
+   same curve, started in the same frame. The box is a fixed size, so changing
+   state never shifts the buttons around it. */
+#switch-mode {
+  --switch-mode-duration: 420ms;
+  --switch-mode-easing: cubic-bezier(0.4, 0, 0.2, 1);
+
+  justify-content: center;
+  transition: opacity var(--switch-mode-duration) var(--switch-mode-easing);
+}
+
+.switch-mode-label {
+  align-items: center;
+  display: inline-flex;
+  white-space: pre;
+}
+
+/* Only the run that differs between the two labels animates; its width carries
+   everything after it sideways, icon included. The padding gives the mask
+   somewhere to fade, and the negative margin takes that space back out of the
+   layout so the tail is not pushed along. */
+.switch-mode-label .changed {
+  --edge: 7px;
+
+  box-sizing: content-box;
+  display: inline-block;
+  height: 24px;
+  margin: 0 calc(-1 * var(--edge));
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--edge),
+    #000 calc(100% - var(--edge)), transparent 100%);
+  overflow: hidden;
+  padding: 0 var(--edge);
+  position: relative;
+  transition: width var(--switch-mode-duration) var(--switch-mode-easing);
+}
+
+.switch-mode-label .changed > span {
+  left: var(--edge);
+  position: absolute;
+  top: 50%;
+  transition:
+    opacity var(--switch-mode-duration) var(--switch-mode-easing),
+    transform var(--switch-mode-duration) var(--switch-mode-easing);
+}
+
+/* this tip names a gesture rather than a keyboard shortcut, so it needs more
+   room than the fixed width the others share */
+#switch-mode .tiptext {
+  margin-left: -110px;
+  white-space: normal;
+  width: 220px;
+}
+
+.switch-mode-label .measure {
+  position: absolute;
+  visibility: hidden;
+  white-space: pre;
+}
+
+/* a window onto a taller scene, which slides to change mode. The frame runs
+   3px past the scene top and bottom, faded out, so the circle dissolves on
+   its way out instead of being cut off. Nothing rests in those 3px. */
+.switch-mode-icon {
+  height: 26px;
+  line-height: 0;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 3px, #000 23px, transparent 26px);
+  width: 20px;
+}
+
+.switch-mode-icon .scene {
+  transition: transform var(--switch-mode-duration) var(--switch-mode-easing);
+}
+
+/* far enough that the circle clears the top fade entirely */
+.switch-mode-icon.dive .scene {
+  transform: translateY(-11.5px);
 }
 
 #progress-time {

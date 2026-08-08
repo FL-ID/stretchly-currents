@@ -1,0 +1,31 @@
+{
+  "main": {
+    "mode": "モード"
+  },
+  "break": {
+    "switchMode": "モードを切り替え: {{mode}}",
+    "switchingMode": "モードを切り替え中: {{mode}}",
+    "switchModeTipUp": "上にスワイプすると、この休憩の終了時に適用されます",
+    "switchModeTipDown": "下にスワイプすると、この休憩の終了時に適用されます",
+    "switchModeCancelTipUp": "上にスワイプしてキャンセル",
+    "switchModeCancelTipDown": "下にスワイプしてキャンセル"
+  },
+  "preferences": {
+    "editingProfile": "編集中: {{mode}}",
+    "settings": {
+      "reverseSwipeDirection": "2本指スワイプの方向を反転する"
+    },
+    "theme": {
+      "nocturne": "ノクターン",
+      "aurora": "オーロラ",
+      "trayModeIndicator": "モードインジケータ",
+      "trayIconThemeLabel": "ロゴのテーマ",
+      "trayIconThemeSystem": "システム",
+      "trayIconThemeLight": "ライト",
+      "trayIconThemeDark": "ダーク"
+    },
+    "about": {
+      "forkRepo": "このフォークを GitHub で見る"
+    }
+  }
+}

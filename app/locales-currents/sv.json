@@ -1,0 +1,31 @@
+{
+  "main": {
+    "mode": "Läge"
+  },
+  "break": {
+    "switchMode": "Byt läge: {{mode}}",
+    "switchingMode": "Byter läge: {{mode}}",
+    "switchModeTipUp": "Svep uppåt, tillämpas när pausen slutar",
+    "switchModeTipDown": "Svep nedåt, tillämpas när pausen slutar",
+    "switchModeCancelTipUp": "Svep uppåt för att avbryta",
+    "switchModeCancelTipDown": "Svep nedåt för att avbryta"
+  },
+  "preferences": {
+    "editingProfile": "Redigerar: {{mode}}",
+    "settings": {
+      "reverseSwipeDirection": "Vänd riktningen för tvåfingersdragning"
+    },
+    "theme": {
+      "nocturne": "Nocturne",
+      "aurora": "Norrsken",
+      "trayModeIndicator": "Lägesindikator",
+      "trayIconThemeLabel": "Logotyptema",
+      "trayIconThemeSystem": "System",
+      "trayIconThemeLight": "Ljust",
+      "trayIconThemeDark": "Mörkt"
+    },
+    "about": {
+      "forkRepo": "Visa denna fork på GitHub"
+    }
+  }
+}

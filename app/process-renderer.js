@@ -1,6 +1,17 @@
 import VersionChecker from './utils/versionChecker.js'
+import { renderTrayIcon } from './utils/trayIconRenderer.js'
 
 window.onload = async (e) => {
+  // the main process has no canvas, so the tray icon is composited here
+  window.stretchly.onRenderTrayIcon(async (request) => {
+    try {
+      window.stretchly.trayIconRendered(request.id, await renderTrayIcon(document, request))
+    } catch (error) {
+      __electronLog.error(`Stretchly: could not render tray icon: ${error.message}`)
+      window.stretchly.trayIconRendered(request.id, null)
+    }
+  })
+
   window.stretchly.onPlaySound((file, volume) => {
     __electronLog.info(`Stretchly: playing audio/${file}.wav (volume: ${volume})`)
     const audio = new Audio(`audio/${file}.wav`)
@@ -57,6 +68,6 @@ window.onload = async (e) => {
       silent,
       icon: '../build/icon.ico'
     })
-    notification.onclick = () => window.electronApi.openExternal('https://hovancik.net/stretchly/downloads')
+    notification.onclick = () => window.electronApi.openExternal('https://github.com/FL-ID/stretchly-currents/releases')
   }
 }

@@ -1,0 +1,31 @@
+{
+  "main": {
+    "mode": "Mód"
+  },
+  "break": {
+    "switchMode": "Módváltás: {{mode}}",
+    "switchingMode": "Mód váltása: {{mode}}",
+    "switchModeTipUp": "Húzza felfelé, a szünet végén lép életbe",
+    "switchModeTipDown": "Húzza lefelé, a szünet végén lép életbe",
+    "switchModeCancelTipUp": "Húzza felfelé a megszakításhoz",
+    "switchModeCancelTipDown": "Húzza lefelé a megszakításhoz"
+  },
+  "preferences": {
+    "editingProfile": "Szerkesztés: {{mode}}",
+    "settings": {
+      "reverseSwipeDirection": "Kétujjas csúsztatás irányának megfordítása"
+    },
+    "theme": {
+      "nocturne": "Noktürn",
+      "aurora": "Sarki fény",
+      "trayModeIndicator": "Módjelző",
+      "trayIconThemeLabel": "Logó témája",
+      "trayIconThemeSystem": "Rendszer",
+      "trayIconThemeLight": "Világos",
+      "trayIconThemeDark": "Sötét"
+    },
+    "about": {
+      "forkRepo": "Fork megtekintése a GitHubon"
+    }
+  }
+}

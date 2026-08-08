@@ -84,100 +84,79 @@ body > div > :last-child {
 }
 
 .schedule {
-  display: grid;
   font-size: 13px;
-  grid-gap: 16px 0;
-  grid-template: auto / 25% auto 16px;
   letter-spacing: -0.08px;
   padding-top: 86px;
 }
 
-.schedule > div {
-  grid-column: 2/-2;
+/* Each group carries its own grid, so its heading holds the left column
+   whatever the body contains. Rows, or whole groups, can then be hidden
+   without shifting anything in the groups around them. */
+.schedule .group {
+  display: grid;
+  grid-template: auto / 25% auto 16px;
 }
 
-.schedule > div > p {
+.schedule .group-title {
+  grid-column: 1/2;
+  padding: 0 16px;
+  text-align: right;
+}
+
+body[dir=rtl] .schedule .group-title {
+  text-align: left;
+}
+
+.schedule .group-body {
+  display: grid;
+  grid-column: 2/-2;
+  grid-gap: 16px 0;
+}
+
+.schedule .group-body > div > p {
   margin: 0;
   max-width: 280px;
 }
 
-.schedule > :nth-child(1) {
-  grid-column: 1/2;
-  grid-row: 1/6;
-  padding: 0 16px;
-  text-align: right;
-}
-
-body[dir=rtl] .schedule > :nth-child(1) {
-  text-align: left
-}
-
-.schedule > :nth-child(9) {
-  grid-column: 1/2;
-  grid-row: 8/12;
-  padding: 0 16px;
-  text-align: right;
-}
-
-body[dir=rtl] .schedule > :nth-child(9) {
-  text-align: left
-}
-.schedule > :nth-child(17) {
-  grid-column: 1/2;
-  grid-row: 15/18;
-  padding: 0 16px;
-  text-align: right;
-}
-
-body[dir=rtl] .schedule > :nth-child(17) {
-  text-align: left
+.schedule .group-separator {
+  margin: 16px 0;
 }
 
 .theme {
-  display: grid;
   font-size: 13px;
-  grid-gap: 16px 0;
-  grid-template: auto / 25% auto 16px;
   letter-spacing: -0.08px;
   padding-top: 86px;
 }
 
-.theme > div {
+/* Self contained groups, as on the schedule tab, so that a colour can be
+   added without any heading needing to know where it sits. */
+.theme .group {
+  display: grid;
+  grid-template: auto / 25% auto 16px;
+  margin-bottom: 16px;
+}
+
+.theme .group-title {
+  grid-column: 1/2;
+  padding: 0 16px;
+  text-align: right;
+}
+
+body[dir=rtl] .theme .group-title {
+  text-align: left;
+}
+
+.theme .group-body {
+  display: grid;
   grid-column: 2/-2;
+  grid-gap: 16px 0;
 }
 
-.theme > :nth-child(1) {
-  align-self: center;
-  grid-column: 1/2;
-  grid-row: 1/2;
-  padding: 0 16px;
-  text-align: right;
-}
-
-body[dir=rtl] .theme > :nth-child(1) {
-  text-align: left
-}
-
-.theme > :nth-child(10) {
-  grid-column: 1/2;
-  grid-row: 9/10;
-  padding: 0 16px;
-  text-align: right;
-}
-
-body[dir=rtl] .theme > :nth-child(10) {
-  text-align: left
-}
-
-.theme > :nth-child(17) {
-  grid-column: 1/2;
-  grid-row: 15/18;
-  padding: 0 16px;
-  text-align: right;
-}
-
-body[dir=rtl] .theme > :nth-child(17) {
-  text-align: left
+/* two columns, so eight swatches fit the height of the tab */
+.appearance-grid {
+  display: grid;
+  grid-gap: 16px 0;
+  grid-template-columns: 1fr 1fr;
 }
 
 .appearance {
@@ -244,11 +223,23 @@ body[dir=rtl] .theme > :nth-child(17) {
   color: #000000;
 }
 
+#nocturne + label:before {
+  background: #09204D;
+  color: #09204D;
+}
+
+#aurora + label:before {
+  background: #69A297;
+  color: #69A297;
+}
+
 .appearance > #greenClouds:checked + label:before,
 .appearance > #autumnBeBlessed:checked + label:before,
 .appearance > #graphiteCrystal:checked + label:before,
 .appearance > #coffeeKisses:checked + label:before,
-.appearance > #morningSwim:checked + label:before {
+.appearance > #morningSwim:checked + label:before,
+.appearance > #nocturne:checked + label:before,
+.appearance > #aurora:checked + label:before {
   color: #FFFFFF;
 }
 
@@ -356,10 +347,15 @@ body[dir=rtl] .about > :nth-child(4) > div {
 }
 
 .about > .debug {
-  min-height: 60px;
   font-size: 11px;
   grid-column: 1/-1;
-  margin: auto 20px;
+  margin: 0 20px;
+}
+
+/* Debug information is hidden until Cmd+D asks for it. Leave its container out
+   of the layout until then, rather than holding open a row that stays empty. */
+.about > .debug:has(> .hidden) {
+  display: none;
 }
 
 .heart {
@@ -402,4 +398,25 @@ body[dir=rtl] .about > :nth-child(4) > div {
 body[dir=rtl] .heart > .authenticate > a {
   padding-right: 0;
   padding-left: 20px;
+}
+
+/* Says which mode the settings in this group write to. Sits inside a row
+   rather than beside one, so it does not disturb the child indices that this
+   page's grid pins its headings on. */
+.editing-profile {
+  display: block;
+  font-size: 11px;
+  /* sits low enough to read as a note on the group rather than a label
+     hanging off the checkbox above it, and gives the 4px back below so that
+     the controls underneath keep the spacing they had */
+  margin-bottom: -4px;
+  margin-top: 10px;
+  opacity: 0.55;
+}
+
+/* names this build as a fork without competing with the credits above it */
+.fork-note {
+  font-size: 11px;
+  margin-top: 12px;
+  opacity: 0.55;
 }

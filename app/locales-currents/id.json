@@ -1,0 +1,31 @@
+{
+  "main": {
+    "mode": "Mode"
+  },
+  "break": {
+    "switchMode": "Ganti mode: {{mode}}",
+    "switchingMode": "Mengganti mode: {{mode}}",
+    "switchModeTipUp": "Geser ke atas, berlaku saat istirahat ini berakhir",
+    "switchModeTipDown": "Geser ke bawah, berlaku saat istirahat ini berakhir",
+    "switchModeCancelTipUp": "Geser ke atas untuk membatalkan",
+    "switchModeCancelTipDown": "Geser ke bawah untuk membatalkan"
+  },
+  "preferences": {
+    "editingProfile": "Mengedit: {{mode}}",
+    "settings": {
+      "reverseSwipeDirection": "Balikkan arah usapan dua jari"
+    },
+    "theme": {
+      "nocturne": "Nokturno",
+      "aurora": "Aurora",
+      "trayModeIndicator": "Indikator mode",
+      "trayIconThemeLabel": "Tema logo",
+      "trayIconThemeSystem": "Sistem",
+      "trayIconThemeLight": "Terang",
+      "trayIconThemeDark": "Gelap"
+    },
+    "about": {
+      "forkRepo": "Lihat fork ini di GitHub"
+    }
+  }
+}

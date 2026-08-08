@@ -1,0 +1,31 @@
+{
+  "main": {
+    "mode": "Режим"
+  },
+  "break": {
+    "switchMode": "Змінити режим: {{mode}}",
+    "switchingMode": "Зміна режиму: {{mode}}",
+    "switchModeTipUp": "Проведіть вгору, застосується після цієї перерви",
+    "switchModeTipDown": "Проведіть вниз, застосується після цієї перерви",
+    "switchModeCancelTipUp": "Проведіть вгору, щоб скасувати",
+    "switchModeCancelTipDown": "Проведіть вниз, щоб скасувати"
+  },
+  "preferences": {
+    "editingProfile": "Редагування: {{mode}}",
+    "settings": {
+      "reverseSwipeDirection": "Змінити напрямок проведення двома пальцями"
+    },
+    "theme": {
+      "nocturne": "Ноктюрн",
+      "aurora": "Полярне сяйво",
+      "trayModeIndicator": "Індикатор режиму",
+      "trayIconThemeLabel": "Тема логотипа",
+      "trayIconThemeSystem": "Системна",
+      "trayIconThemeLight": "Світла",
+      "trayIconThemeDark": "Темна"
+    },
+    "about": {
+      "forkRepo": "Переглянути цей форк на GitHub"
+    }
+  }
+}

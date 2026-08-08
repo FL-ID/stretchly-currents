@@ -1,6 +1,8 @@
 import HtmlTranslate from './utils/htmlTranslate.js'
 import applyBreakHealthEffect from './utils/breakHealthEffect.js'
 import createRunOnce from './utils/runOnce.js'
+import setupSwitchModeButton from './utils/switchModeButton.js'
+import setupSwitchModeGesture from './utils/switchModeGesture.js'
 import './platform.js'
 
 window.onload = async (event) => {
@@ -31,6 +33,21 @@ window.onload = async (event) => {
 
   document.querySelector('#postpone').onclick = runOnce(() => window.breaks.postponeBreak())
 
+  // not a runOnce action: it takes effect once the break ends, and leaves the
+  // window open in the meantime
+  const requestSwitchMode = await setupSwitchModeButton({
+    document,
+    settings: window.settings,
+    i18next: window.i18next,
+    breaks: window.breaks
+  })
+
+  setupSwitchModeGesture({
+    target: window,
+    onSwipe: requestSwitchMode,
+    reverseSwipeDirection: await window.settings.get('reverseSwipeDirection')
+  })
+
   document.querySelector('.microbreak-idea').innerHTML = window.breaks.sanitizeIdea(idea)
 
   document.querySelectorAll('.microbreak-idea a').forEach(a => {
@@ -58,7 +75,7 @@ window.onload = async (event) => {
   document.body.classList.add(mainColor.substring(1))
   document.body.style.backgroundColor = backgroundColor
 
-  document.querySelectorAll('.tiptext').forEach(async tt => {
+  document.querySelectorAll('a:not(#switch-mode) .tiptext').forEach(async tt => {
     const keyboardShortcut = await window.settings.get('endBreakShortcut')
     tt.innerHTML = window.utils.formatKeyboardShortcut(keyboardShortcut)
   })
@@ -73,7 +90,28 @@ window.onload = async (event) => {
 
   let lastShownSecond = null
 
-  setInterval(async () => {
+  // The bar is its own job, because it is the only thing here that changes
+  // continuously. Everything else — the remaining time, which buttons are
+  // shown — changes once a second at most, so the loop below runs ten times a
+  // second and this runs every frame. At ten times a second a tick moves the
+  // bar half a percent on a 20 second Mini break, which reads as stepping.
+  const drawProgress = () => {
+    const passed = Date.now() - started
+    if (passed < duration) {
+      progress.value = (100 - passed / duration * 100) * progress.max / 100
+    }
+  }
+
+  const animateProgress = () => {
+    // manual await zeroes the bar and holds it there
+    if (!manualAwaiting) drawProgress()
+    window.requestAnimationFrame(animateProgress)
+  }
+
+  // Called once before the window is allowed to show, so the progress bar, its
+  // remaining time and the buttons are all in place when it appears rather
+  // than arriving on the first tick.
+  const draw = async () => {
     if (showCurrentTime) {
       currentTimeElement.innerHTML = (new Date()).toLocaleTimeString()
     }
@@ -95,7 +133,7 @@ window.onload = async (event) => {
         } else {
           closeElement.classList.add('hidden')
         }
-        progress.value = (100 - passedPercent) * progress.max / 100
+        drawProgress()
         if (secondChanged) {
           progressTime.innerHTML = await window.utils.formatTimeRemaining(duration - passed, locale)
         }
@@ -105,7 +143,11 @@ window.onload = async (event) => {
         progressTime.innerHTML = await window.utils.formatElapsedDuration(passed, locale)
       }
     }
-  }, 100)
+  }
+
+  await draw()
+  setInterval(draw, 100)
+  animateProgress()
 
   window.breaks.onEnterManualAwait(async (which) => {
     if (which !== 'microbreak' || manualAwaiting) return

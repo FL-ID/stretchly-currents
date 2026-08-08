@@ -1,0 +1,31 @@
+{
+  "main": {
+    "mode": "Tilstand"
+  },
+  "break": {
+    "switchMode": "Skift tilstand: {{mode}}",
+    "switchingMode": "Skifter tilstand: {{mode}}",
+    "switchModeTipUp": "Stryg opad, træder i kraft når pausen slutter",
+    "switchModeTipDown": "Stryg nedad, træder i kraft når pausen slutter",
+    "switchModeCancelTipUp": "Stryg opad for at annullere",
+    "switchModeCancelTipDown": "Stryg nedad for at annullere"
+  },
+  "preferences": {
+    "editingProfile": "Redigerer: {{mode}}",
+    "settings": {
+      "reverseSwipeDirection": "Vend retningen for to-fingerstrygning om"
+    },
+    "theme": {
+      "nocturne": "Nocturne",
+      "aurora": "Nordlys",
+      "trayModeIndicator": "Tilstandsindikator",
+      "trayIconThemeLabel": "Logotema",
+      "trayIconThemeSystem": "System",
+      "trayIconThemeLight": "Lyst",
+      "trayIconThemeDark": "Mørkt"
+    },
+    "about": {
+      "forkRepo": "Se denne fork på GitHub"
+    }
+  }
+}

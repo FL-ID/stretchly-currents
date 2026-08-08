@@ -1,0 +1,31 @@
+{
+  "main": {
+    "mode": "Λειτουργία"
+  },
+  "break": {
+    "switchMode": "Αλλαγή λειτουργίας: {{mode}}",
+    "switchingMode": "Αλλαγή λειτουργίας σε εξέλιξη: {{mode}}",
+    "switchModeTipUp": "Σύρετε προς τα πάνω, θα εφαρμοστεί όταν τελειώσει αυτό το διάλειμμα",
+    "switchModeTipDown": "Σύρετε προς τα κάτω, θα εφαρμοστεί όταν τελειώσει αυτό το διάλειμμα",
+    "switchModeCancelTipUp": "Σύρετε προς τα πάνω για ακύρωση",
+    "switchModeCancelTipDown": "Σύρετε προς τα κάτω για ακύρωση"
+  },
+  "preferences": {
+    "editingProfile": "Επεξεργασία: {{mode}}",
+    "settings": {
+      "reverseSwipeDirection": "Αντιστροφή κατεύθυνσης σάρωσης με δύο δάχτυλα"
+    },
+    "theme": {
+      "nocturne": "Νοκτούρνο",
+      "aurora": "Σέλας",
+      "trayModeIndicator": "Ένδειξη λειτουργίας",
+      "trayIconThemeLabel": "Θέμα λογοτύπου",
+      "trayIconThemeSystem": "Σύστημα",
+      "trayIconThemeLight": "Ανοιχτό",
+      "trayIconThemeDark": "Σκούρο"
+    },
+    "about": {
+      "forkRepo": "Δείτε αυτό το fork στο GitHub"
+    }
+  }
+}

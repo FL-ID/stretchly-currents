@@ -1,6 +1,7 @@
 import VersionChecker from './utils/versionChecker.js'
 import { setSameWidths } from './utils/sameWidths.js'
 import HtmlTranslate from './utils/htmlTranslate.js'
+import { PROFILE_KEYS } from './utils/profiles.js'
 
 import './platform.js'
 
@@ -100,6 +101,7 @@ window.onload = async (e) => {
 
   window.stretchly.onTranslate(async () => {
     new HtmlTranslate(document).translate()
+    renderEditingProfile((await window.settings.currentSettings()).activeProfile)
     document.querySelectorAll('input[type="range"]').forEach(async range => {
       const settings = await window.settings.currentSettings()
       const divisor = range.dataset.divisor
@@ -111,6 +113,40 @@ window.onload = async (e) => {
         .innerHTML = await window.i18next.t('utils.minutes', { count: parseInt(realBreakInterval()) })
     })
     setWindowHeight()
+  })
+
+  const renderEditingProfile = async (activeProfile) => {
+    const text = await window.i18next.t('currents:preferences.editingProfile',
+      { mode: await window.i18next.t(`currents:main.profiles.${activeProfile}`) })
+    document.querySelectorAll('[data-editing-profile]').forEach(element => {
+      element.textContent = text
+    })
+  }
+  await renderEditingProfile(settings.activeProfile)
+
+  // These controls edit whichever profile is active, so a switch made
+  // elsewhere leaves them showing the wrong profile's values - and dragging
+  // one would then save what is on screen into the profile just switched to.
+  window.stretchly.onProfileChanged(async () => {
+    const current = await window.settings.currentSettings()
+    await renderEditingProfile(current.activeProfile)
+
+    for (const range of document.querySelectorAll('input[type="range"]')) {
+      if (!PROFILE_KEYS.includes(range.name)) continue
+      const output = range.closest('div').querySelector('output')
+      range.value = current[range.name] / range.dataset.divisor
+      output.innerHTML = await window.utils.formatUnitAndValue(output.dataset.unit, range.value)
+    }
+    document.querySelector('#longBreakEvery').closest('div').querySelector('output')
+      .innerHTML = await window.i18next.t('utils.minutes', { count: parseInt(realBreakInterval()) })
+
+    for (const checkbox of document.querySelectorAll('input[type="checkbox"]')) {
+      if (PROFILE_KEYS.includes(checkbox.value)) checkbox.checked = current[checkbox.value]
+    }
+
+    for (const radio of document.querySelectorAll('input[type="radio"]')) {
+      if (PROFILE_KEYS.includes(radio.name)) radio.checked = radio.value === current[radio.name]
+    }
   })
 
   window.stretchly.onEnableContributorPreferences(() => {
@@ -222,6 +258,30 @@ window.onload = async (e) => {
     }
   }
 
+  document.querySelector('#trayIconThemeSource').value = settings.trayIconThemeSource
+  if (!eventsAttached) {
+    document.querySelector('#trayIconThemeSource').onchange = (event) => {
+      window.settings.saveSettings('trayIconThemeSource', event.target.value)
+    }
+  }
+
+  // the logo theme only matters once the dot is showing, since the dot is what
+  // costs the icon its template treatment
+  const trayIndicator = document.querySelector('#trayModeIndicator')
+  const showTrayIndicatorOptions = () => {
+    document.querySelectorAll('[data-tray-indicator-options]').forEach(element => {
+      element.classList.toggle('hidden', !trayIndicator.checked)
+    })
+    setWindowHeight()
+  }
+  if (await window.runtime.platform() !== 'darwin') {
+    document.querySelectorAll('[data-tray-indicator], [data-tray-indicator-options]')
+      .forEach(element => element.classList.add('hidden'))
+  } else {
+    showTrayIndicatorOptions()
+    if (!eventsAttached) trayIndicator.addEventListener('change', showTrayIndicatorOptions)
+  }
+
   document.querySelectorAll('input[type="range"]').forEach(async range => {
     const divisor = range.dataset.divisor
     const output = range.closest('div').querySelector('output')
@@ -253,6 +313,24 @@ window.onload = async (e) => {
   })
 
   setWindowHeight()
+
+  // settings for a break type are only worth showing when that type is on
+  const showEnabledBreakDetails = () => {
+    const enabled = {
+      mini: document.querySelector('#enableMiniBreaks').checked,
+      long: document.querySelector('#enableLongBreaks').checked
+    }
+    document.querySelectorAll('[data-break-detail]').forEach(element => {
+      element.classList.toggle('hidden', !enabled[element.dataset.breakDetail])
+    })
+    setWindowHeight()
+  }
+  showEnabledBreakDetails()
+  if (!eventsAttached) {
+    document.querySelectorAll('.enabletype').forEach(element => {
+      element.addEventListener('change', showEnabledBreakDetails)
+    })
+  }
 
   document.querySelectorAll('.enabletype').forEach((element) => {
     element.onclick = async (event) => {

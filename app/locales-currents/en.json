@@ -1,0 +1,36 @@
+{
+  "main": {
+    "mode": "Mode",
+    "profiles": {
+      "dive": "Dive",
+      "surface": "Surface"
+    }
+  },
+  "break": {
+    "switchMode": "Switch to {{mode}}",
+    "switchingMode": "Switching to {{mode}}",
+    "switchModeTipUp": "Swipe up, applies when this break ends",
+    "switchModeTipDown": "Swipe down, applies when this break ends",
+    "switchModeCancelTipUp": "Swipe up to cancel",
+    "switchModeCancelTipDown": "Swipe down to cancel"
+  },
+  "preferences": {
+    "editingProfile": "Editing {{mode}}",
+    "settings": {
+      "reverseSwipeDirection": "Reverse two-finger swipe direction"
+    },
+    "theme": {
+      "nocturne": "Nocturne",
+      "aurora": "Aurora",
+      "trayModeIndicator": "Mode indicator",
+      "trayIconThemeLabel": "Logo theme",
+      "trayIconThemeSystem": "System",
+      "trayIconThemeLight": "Light",
+      "trayIconThemeDark": "Dark"
+    },
+    "about": {
+      "forkOf": "Stretchly Currents is a fork of Stretchly, adding two switchable break profiles.",
+      "forkRepo": "View this fork on GitHub"
+    }
+  }
+}

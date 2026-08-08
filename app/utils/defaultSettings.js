@@ -1,6 +1,7 @@
 import defaultBreakIdeas from './defaultBreakIdeas.js'
 import defaultMicrobreakIdeas from './defaultMicrobreakIdeas.js'
-import { insideFlatpak, insideWindowsStore, insideSnap, insideWindowsPortable } from './utils.js'
+import { defaultProfiles } from './profiles.js'
+import { defaults as autoProfileDefaults } from './autoProfile.js'
 
 export default {
   microbreakDuration: 20000,
@@ -55,7 +56,12 @@ export default {
   endBreakShortcut: 'CmdOrCtrl+X',
   breakWindowWidth: 0.85,
   breakWindowHeight: 0.85,
-  checkNewVersion: true,
+  checkNewVersion: false,
+  // Swaps which way the two finger swipe means what. Only read by the break
+  // window's mode switching gesture. Off suits a trackpad scrolling the way
+  // macOS ships it; anyone who has reversed their trackpad, in the system
+  // settings or with a third-party utility, wants this on.
+  reverseSwipeDirection: false,
   breakIdeas: defaultBreakIdeas,
   microbreakIdeas: defaultMicrobreakIdeas,
   showBreaksAsRegularWindows: false,
@@ -79,12 +85,27 @@ export default {
   resetBreaksShortcut: '',
   showTrayMenuInStrictMode: false,
   customPreferencesMessage: '',
-  disableAppUpdateFeatures: insideFlatpak() || insideWindowsStore() || insideSnap() || insideWindowsPortable(),
+  // this fork tracks no releases of its own, and the upstream ones it would
+  // find are a different app that would overwrite it
+  disableAppUpdateFeatures: true,
   hidePreferencesFileLocation: false,
   hideStrictModePreferences: false,
   miniBreakManualFinish: false,
   longBreakManualFinish: false,
   breakHealthMode: false,
   openAtLogin: false,
-  _migratedOpenAtLogin: false
+  profiles: defaultProfiles,
+  activeProfile: 'surface',
+  // off by default: it needs rules naming your own applications to do
+  // anything, and asks for Automation permission the first time it runs.
+  // See docs/auto-switching.md
+  autoProfile: autoProfileDefaults,
+  switchProfileShortcut: '',
+  // How a break covers the screen on macOS. 'cover' uses simple fullscreen,
+  // which covers the menu bar without taking a Space, so the break appears in
+  // place. 'kiosk' is upstream's native fullscreen, which slides in.
+  breakCover: 'cover',
+  trayModeIndicator: false,
+  _migratedOpenAtLogin: false,
+  _migratedSwipeDirection: false
 }

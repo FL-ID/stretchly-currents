@@ -1,0 +1,31 @@
+{
+  "main": {
+    "mode": "모드"
+  },
+  "break": {
+    "switchMode": "모드 전환: {{mode}}",
+    "switchingMode": "모드 전환 중: {{mode}}",
+    "switchModeTipUp": "위로 스와이프하면 이 휴식이 끝날 때 적용됩니다",
+    "switchModeTipDown": "아래로 스와이프하면 이 휴식이 끝날 때 적용됩니다",
+    "switchModeCancelTipUp": "취소하려면 위로 스와이프",
+    "switchModeCancelTipDown": "취소하려면 아래로 스와이프"
+  },
+  "preferences": {
+    "editingProfile": "편집 중: {{mode}}",
+    "settings": {
+      "reverseSwipeDirection": "두 손가락 스와이프 방향 반전"
+    },
+    "theme": {
+      "nocturne": "녹턴",
+      "aurora": "오로라",
+      "trayModeIndicator": "모드 표시기",
+      "trayIconThemeLabel": "로고 테마",
+      "trayIconThemeSystem": "시스템",
+      "trayIconThemeLight": "밝게",
+      "trayIconThemeDark": "어둡게"
+    },
+    "about": {
+      "forkRepo": "GitHub에서 이 포크 보기"
+    }
+  }
+}

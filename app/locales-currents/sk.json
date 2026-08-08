@@ -1,0 +1,31 @@
+{
+  "main": {
+    "mode": "Režim"
+  },
+  "break": {
+    "switchMode": "Zmeniť režim: {{mode}}",
+    "switchingMode": "Zmena režimu: {{mode}}",
+    "switchModeTipUp": "Potiahnite nahor, použije sa po skončení tejto prestávky",
+    "switchModeTipDown": "Potiahnite nadol, použije sa po skončení tejto prestávky",
+    "switchModeCancelTipUp": "Potiahnite nahor na zrušenie",
+    "switchModeCancelTipDown": "Potiahnite nadol na zrušenie"
+  },
+  "preferences": {
+    "editingProfile": "Upravuje sa: {{mode}}",
+    "settings": {
+      "reverseSwipeDirection": "Obrátiť smer potiahnutia dvoma prstami"
+    },
+    "theme": {
+      "nocturne": "Nokturno",
+      "aurora": "Polárna žiara",
+      "trayModeIndicator": "Indikátor režimu",
+      "trayIconThemeLabel": "Motív loga",
+      "trayIconThemeSystem": "Systémový",
+      "trayIconThemeLight": "Svetlý",
+      "trayIconThemeDark": "Tmavý"
+    },
+    "about": {
+      "forkRepo": "Zobraziť tento fork na GitHube"
+    }
+  }
+}

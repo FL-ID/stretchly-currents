@@ -1,0 +1,137 @@
+/* The mode change confirmation: the icon moving from one mode to the other. */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  /* the disc is smaller than the window, so the shadow has room */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+.hud {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 44pt disc inside a 76pt window */
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+
+  /* Plain background, plain icon. The profile colour is the ring instead: a
+     dark navy or a mid green drawn as hairlines at this size reads as muddy
+     rather than as a colour, and against a background of its own tint it
+     barely reads at all. */
+  position: relative;
+  --ring: 4px;
+  /* Fitted to the system's own popover material rather than guessed at.
+     Captured beside it over white, grey and black backdrops and solved for
+     the pair that reproduces all three: the system composites at 0.695 alpha
+     over a tint of 246. These CSS values are a little higher because what
+     lands on screen is measurably lighter than what is asked for here — 0.71
+     over 246 rendered as 0.676 over 243 — so they are corrected to hit the
+     target rather than to read nicely.
+     The real material is drawn by macOS from a sample of whatever sits
+     behind it, so this can only ever track it, not be it. A circular window
+     cannot use the real thing: NSVisualEffectView fills the window's
+     rectangle and sits behind the web contents, where CSS cannot mask it
+     into a circle. See the note in modeHud.js. */
+  background: rgba(249, 249, 252, 0.73);
+  color: #101012;
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  /* A hard edge and a shadow, which is how the system draws a floating
+     surface — the volume HUD, a notification, a popover. A dissolving edge
+     reads as a glow rather than as something resting on the screen.
+     Measured off the reference over a white backdrop, where a shadow is at
+     its most visible: it dips the surface about 11 luma at its darkest and
+     takes roughly 15pt to recover. Depth was about right before; spread was
+     not, at barely 4pt, which read as a tight smudge against the disc rather
+     than as something cast. Its rim is a light hairline rather than a dark
+     one — 251 against a body of 243. */
+  box-shadow:
+    0 3px 12px rgba(0, 0, 0, 0.16),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.45);
+
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 180ms ease-out, transform 180ms ease-out;
+}
+
+/* The arriving mode's colour, at the proportions macOS uses for the battery
+   ring in its Bluetooth popup: 36pt across the outside, 4pt thick. Inset by
+   its own width, so the background frames it by exactly one ring. */
+.hud::after {
+  content: '';
+  position: absolute;
+  inset: var(--ring);
+  border-radius: 50%;
+  border: var(--ring) solid var(--mode-color, transparent);
+  pointer-events: none;
+}
+
+/* leaving is slower than arriving */
+.hud.leaving {
+  transition: opacity 420ms ease-in, transform 420ms ease-in;
+}
+
+.hud.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* an automatic switch, which happens unprompted and may happen often */
+.hud.subtle.visible {
+  opacity: 0.45;
+}
+
+/* Same geometry as the break screen's button, scaled as a whole so every
+   coordinate stays in modeScene.js. */
+.icon {
+  width: 20px;
+  height: 26px;
+  line-height: 0;
+  overflow: hidden;
+  /* 25.5pt diagonal inside the ring's 28pt opening */
+  transform: scale(0.9);
+  /* nothing rests in the 3px at each end: elements dissolve there on the way
+     out instead of being cut off */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 3px, #000 23px, transparent 26px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 3px, #000 23px, transparent 26px);
+}
+
+.icon svg {
+  display: block;
+}
+
+/* Dive slides the scene up until the circle has gone and the bubbles have
+   risen, stopping where the waves are still in frame. */
+.scene {
+  transform: translateY(0);
+  transition: transform 620ms cubic-bezier(0.34, 1.2, 0.5, 1);
+}
+
+.hud.dive .scene {
+  transform: translateY(-11.5px);
+}
+
+@media (prefers-color-scheme: dark) {
+  .hud {
+    /* not fitted: the reference was captured in light appearance */
+    background: rgba(38, 38, 41, 0.71);
+    color: #f2f2f4;
+    box-shadow:
+      0 3px 12px rgba(0, 0, 0, 0.34),
+      inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  }
+}

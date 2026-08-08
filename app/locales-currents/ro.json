@@ -1,0 +1,31 @@
+{
+  "main": {
+    "mode": "Mod"
+  },
+  "break": {
+    "switchMode": "Schimbă modul: {{mode}}",
+    "switchingMode": "Se schimbă modul: {{mode}}",
+    "switchModeTipUp": "Glisează în sus, se aplică la finalul acestei pauze",
+    "switchModeTipDown": "Glisează în jos, se aplică la finalul acestei pauze",
+    "switchModeCancelTipUp": "Glisează în sus pentru a anula",
+    "switchModeCancelTipDown": "Glisează în jos pentru a anula"
+  },
+  "preferences": {
+    "editingProfile": "Se editează: {{mode}}",
+    "settings": {
+      "reverseSwipeDirection": "Inversează direcția glisării cu două degete"
+    },
+    "theme": {
+      "nocturne": "Nocturnă",
+      "aurora": "Auroră",
+      "trayModeIndicator": "Indicator de mod",
+      "trayIconThemeLabel": "Tema siglei",
+      "trayIconThemeSystem": "Sistem",
+      "trayIconThemeLight": "Luminoasă",
+      "trayIconThemeDark": "Întunecată"
+    },
+    "about": {
+      "forkRepo": "Vezi acest fork pe GitHub"
+    }
+  }
+}

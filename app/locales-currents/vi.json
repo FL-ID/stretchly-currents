@@ -1,0 +1,31 @@
+{
+  "main": {
+    "mode": "Chế độ"
+  },
+  "break": {
+    "switchMode": "Đổi chế độ: {{mode}}",
+    "switchingMode": "Đang đổi chế độ: {{mode}}",
+    "switchModeTipUp": "Vuốt lên, áp dụng khi lần nghỉ này kết thúc",
+    "switchModeTipDown": "Vuốt xuống, áp dụng khi lần nghỉ này kết thúc",
+    "switchModeCancelTipUp": "Vuốt lên để hủy",
+    "switchModeCancelTipDown": "Vuốt xuống để hủy"
+  },
+  "preferences": {
+    "editingProfile": "Đang chỉnh sửa: {{mode}}",
+    "settings": {
+      "reverseSwipeDirection": "Đảo hướng vuốt hai ngón"
+    },
+    "theme": {
+      "nocturne": "Dạ khúc",
+      "aurora": "Cực quang",
+      "trayModeIndicator": "Chỉ báo chế độ",
+      "trayIconThemeLabel": "Giao diện biểu trưng",
+      "trayIconThemeSystem": "Hệ thống",
+      "trayIconThemeLight": "Sáng",
+      "trayIconThemeDark": "Tối"
+    },
+    "about": {
+      "forkRepo": "Xem fork này trên GitHub"
+    }
+  }
+}

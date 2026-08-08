@@ -1,7 +1,7 @@
 {
-  "name": "Stretchly",
+  "name": "stretchly-currents",
   "version": "1.22.0",
-  "description": "The break time reminder app",
+  "description": "A fork of Stretchly with two switchable break profiles: Dive and Surface",
   "main": "app/main.js",
   "type": "module",
   "scripts": {
@@ -9,7 +9,9 @@
     "dev": "cross-env NODE_ENV=development electron . --trace-warnings --trace-deprecation --enable-logging --remote-debugging-port=9222",
     "postinstall": "electron-builder install-app-deps",
     "pack": "electron-builder build --dir",
+    "sign": "for app in dist/mac*/*.app; do codesign --force --deep --sign - --identifier io.github.flaid.stretchlycurrents \"$app\"; done",
     "dist": "electron-builder build",
+    "sync": "./scripts/sync-upstream.sh",
     "test": "vitest run",
     "test-single": "vitest run $1",
     "coverage": "vitest run --coverage",
@@ -21,7 +23,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hovancik/stretchly.git"
+    "url": "git+https://github.com/FL-ID/stretchly-currents.git"
   },
   "keywords": [
     "Stretchly",
@@ -29,15 +31,15 @@
     "time",
     "reminder"
   ],
-  "author": "Jan Hovancik <jan@hovancik.net>",
+  "author": "FL-ID (https://github.com/FL-ID)",
   "license": "BSD-2-Clause",
   "bugs": {
-    "url": "https://github.com/hovancik/stretchly/issues"
+    "url": "https://github.com/FL-ID/stretchly-currents/issues"
   },
-  "homepage": "https://hovancik.net/stretchly",
+  "homepage": "https://github.com/FL-ID/stretchly-currents",
   "build": {
-    "appId": "net.hovancik.stretchly",
-    "productName": "Stretchly",
+    "appId": "io.github.flaid.stretchlycurrents",
+    "productName": "Stretchly Currents",
     "dmg": {
       "icon": "build/icon.icns",
       "iconSize": 128,

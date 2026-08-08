@@ -1,0 +1,31 @@
+{
+  "main": {
+    "mode": "模式"
+  },
+  "break": {
+    "switchMode": "切換模式：{{mode}}",
+    "switchingMode": "正在切換模式：{{mode}}",
+    "switchModeTipUp": "向上滑動，將在本次休息結束後生效",
+    "switchModeTipDown": "向下滑動，將在本次休息結束後生效",
+    "switchModeCancelTipUp": "向上滑動以取消",
+    "switchModeCancelTipDown": "向下滑動以取消"
+  },
+  "preferences": {
+    "editingProfile": "正在編輯：{{mode}}",
+    "settings": {
+      "reverseSwipeDirection": "反轉雙指滑動方向"
+    },
+    "theme": {
+      "nocturne": "夜曲",
+      "aurora": "極光",
+      "trayModeIndicator": "模式指示點",
+      "trayIconThemeLabel": "標誌主題",
+      "trayIconThemeSystem": "跟隨系統",
+      "trayIconThemeLight": "淺色",
+      "trayIconThemeDark": "深色"
+    },
+    "about": {
+      "forkRepo": "在 GitHub 上檢視此分支"
+    }
+  }
+}
