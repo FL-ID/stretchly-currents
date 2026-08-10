@@ -24,6 +24,16 @@ const VISIBLE_MS = { loud: 1500, quiet: 1100 }
 // must match the leaving transition in css/mode-hud.css
 const FADE_MS = 420
 
+// Whether the change has already shown itself, and so needs no confirmation.
+// A break screen carries its own switch control, and 'break' is the switch it
+// asked for, applied once those windows have closed. The menu bar dot answers
+// for a switch made from the menu, but only when it is being drawn at all.
+function shouldSuppress ({ source, trayModeIndicator = false, breakOnScreen = false }) {
+  if (source === 'break') return true
+  if (source === 'menu') return trayModeIndicator
+  return breakOnScreen
+}
+
 class ModeHud {
   constructor ({ preload, page } = {}) {
     this.preload = preload
@@ -150,5 +160,5 @@ function createModeHud (dirname) {
   })
 }
 
-export { ModeHud, VISIBLE_MS, createModeHud }
+export { ModeHud, VISIBLE_MS, createModeHud, shouldSuppress }
 export default createModeHud

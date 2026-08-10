@@ -9,7 +9,7 @@ vi.mock('electron', () => ({
   }
 }))
 
-const { ModeHud, VISIBLE_MS } = await import('../app/utils/modeHud.js')
+const { ModeHud, VISIBLE_MS, shouldSuppress } = await import('../app/utils/modeHud.js')
 
 function build () {
   const hud = new ModeHud({})
@@ -34,5 +34,31 @@ describe('ModeHud', function () {
     // the scene takes 620ms to move; cutting it off mid-travel would lose the
     // only thing this window says
     expect(VISIBLE_MS.quiet).to.be.greaterThan(620)
+  })
+})
+
+describe('shouldSuppress', function () {
+  it('says nothing a break screen has already said', function () {
+    expect(shouldSuppress({ source: 'break' })).to.equal(true)
+    // and still not, once those windows have closed under it
+    expect(shouldSuppress({ source: 'break', breakOnScreen: false })).to.equal(true)
+  })
+
+  it('leaves the menu to the dot when the dot is being drawn', function () {
+    expect(shouldSuppress({ source: 'menu', trayModeIndicator: true })).to.equal(true)
+  })
+
+  it('confirms a menu switch when there is no dot to confirm it', function () {
+    // the menu has already closed, so without this the switch passes unseen
+    expect(shouldSuppress({ source: 'menu', trayModeIndicator: false })).to.equal(false)
+  })
+
+  it('always confirms a shortcut, which leaves nothing on screen', function () {
+    expect(shouldSuppress({ source: 'shortcut', trayModeIndicator: true })).to.equal(false)
+  })
+
+  it('stays out of the way while a break is on screen', function () {
+    expect(shouldSuppress({ source: 'auto', breakOnScreen: true })).to.equal(true)
+    expect(shouldSuppress({ source: 'shortcut', breakOnScreen: true })).to.equal(true)
   })
 })

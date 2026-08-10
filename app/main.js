@@ -29,7 +29,7 @@ import Command from './utils/commands.js'
 import { registerBreakShortcuts } from './utils/breakShortcuts.js'
 import { PROFILE_KEYS, PROFILE_NAMES, applyProfile, isProfile, otherProfile, profileColors } from './utils/profiles.js'
 import AutoProfileManager from './utils/autoProfile.js'
-import createModeHud from './utils/modeHud.js'
+import createModeHud, { shouldSuppress } from './utils/modeHud.js'
 import { fadeWindowIn } from './utils/fadeWindow.js'
 import { indicatorColors } from './utils/indicatorColor.js'
 import defaultSettings from './utils/defaultSettings.js'
@@ -1351,10 +1351,11 @@ function switchProfile (name, reset = false, source = 'shortcut') {
     profile: name,
     color: profileColors(settings)[name],
     source,
-    // A break carries its own switch control, which has already said what is
-    // about to happen. 'break' covers the switch it asked for, which lands
-    // after the windows have closed and so would not be caught below.
-    suppressed: source === 'break' || Boolean(breakWins?.length || microbreakWins?.length),
+    suppressed: shouldSuppress({
+      source,
+      trayModeIndicator: settings.get('trayModeIndicator'),
+      breakOnScreen: Boolean(breakWins?.length || microbreakWins?.length)
+    }),
     // getBounds reports nothing useful without a tray icon
     anchor: appIcon && !appIcon.isDestroyed() ? appIcon.getBounds() : null
   })
