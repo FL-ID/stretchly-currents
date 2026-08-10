@@ -65,7 +65,6 @@ There are no releases yet, so build it yourself:
 ```
 npm install
 npm run pack
-npm run sign
 ```
 
 The app lands in `dist/`. On macOS, install it with `ditto` rather than `cp`,
@@ -78,9 +77,18 @@ ditto "dist/mac-arm64/Stretchly Currents.app" "/Applications/Stretchly Currents.
 Remove any previous copy first, since copying over the top of one merges the
 two builds rather than replacing it.
 
-`npm run sign` matters. Without it the bundle carries only the linker's ad hoc
-signature, and macOS quietly refuses to deliver notifications from an app whose
-signature is invalid. Run it every time you build.
+The build signs the app ad hoc, which is what lets macOS deliver its
+notifications; a bundle carrying only the linker's own signature is treated as
+invalid and its notifications are quietly dropped. `npm run sign` re-signs a
+bundle that already exists, and is not needed after a normal build.
+
+That signature is not a Developer ID, so a build downloaded from anywhere rather
+than made here arrives quarantined and macOS refuses to open it. Clear the
+quarantine once:
+
+```
+sudo xattr -r -d com.apple.quarantine "/Applications/Stretchly Currents.app"
+```
 
 ## Keeping up to date
 

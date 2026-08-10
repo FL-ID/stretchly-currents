@@ -55,9 +55,13 @@ also maintains is a future merge conflict, so:
 
 ## Building on macOS
 
-`npm run pack` does not sign the bundle, and macOS silently refuses to deliver
-notifications from an app whose signature is invalid. Always follow it with
-`npm run sign`. Install it with `ditto`, not `cp`, which does not preserve the
-symlinks inside the bundled frameworks.
+The build signs the bundle ad hoc, which macOS requires before it will deliver
+notifications. That comes from `identity` and `hardenedRuntime` in the `mac`
+build config: ad hoc signing with the hardened runtime on would fail library
+validation against Electron's own frameworks, so it is off. `npm run sign`
+re-signs an existing bundle and is not part of a normal build.
+
+Install with `ditto`, not `cp`, which does not preserve the symlinks inside the
+bundled frameworks.
 
 The Node version is pinned in `.nvmrc`.

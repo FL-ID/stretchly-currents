@@ -59,6 +59,8 @@
     },
     "mac": {
       "category": "public.app-category.healthcare-fitness",
+      "identity": "-",
+      "hardenedRuntime": false,
       "target": [
         {
           "target": "dmg",
