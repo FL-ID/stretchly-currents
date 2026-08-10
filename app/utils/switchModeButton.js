@@ -6,7 +6,17 @@ import { otherProfile } from './profiles.js'
 // only requested here: the main process owns the pending state and tells every
 // break window about it, so all monitors stay in step.
 
-async function setupSwitchModeButton ({ document, settings, i18next, breaks }) {
+// must match --morph-duration in css/break.css
+const MORPH_MS = 420
+// How long the resting label holds before the button collapses to its icon, so
+// a cancelled switch passes back through the label the icon stands in for
+// rather than dropping straight to it. Counted from the morph landing.
+const LINGER_MS = 930
+
+async function setupSwitchModeButton ({
+  document, settings, i18next, breaks,
+  setTimeout: schedule = setTimeout, clearTimeout: cancel = clearTimeout
+}) {
   const button = document.querySelector('#switch-mode')
   const label = button.querySelector('.switch-mode-label')
   const icon = button.querySelector('.switch-mode-icon')
@@ -36,31 +46,65 @@ async function setupSwitchModeButton ({ document, settings, i18next, breaks }) {
 
   const morph = createTextMorph(label, { flushLayout })
 
-  // Sized for its longer label and never resized, so the row cannot shift
-  // under the pointer mid-break.
-  const fixWidth = () => {
+  // Sized for its longer label, so moving between the two cannot shift the row
+  // under the pointer mid-break. Collapsed it is the icon alone.
+  let fullWidth = null
+  let compactWidth = null
+  const measure = () => {
     const style = document.defaultView.getComputedStyle(button)
     const spacing = parseFloat(style.gap) || 0
     const widest = Math.max(morph.widthOf(texts.resting), morph.widthOf(texts.pending))
-    button.style.width = `${Math.ceil(widest + spacing + icon.getBoundingClientRect().width)}px`
+    compactWidth = Math.ceil(icon.getBoundingClientRect().width)
+    fullWidth = Math.ceil(widest + spacing + compactWidth)
   }
 
   const scene = icon.querySelector('.scene')
 
+  // collapsed to the icon once the break is too far along to postpone; a
+  // pending switch outranks that and brings the label back
+  let compact = false
+  // held while the resting label is on its way out, so the collapse waits
+  let lingering = false
+  let linger = null
+
+  const stopLingering = () => {
+    if (linger !== null) cancel(linger)
+    linger = null
+    lingering = false
+  }
+
   const render = (animate) => {
     const diving = (pending || activeProfile) === 'dive'
+    const collapsed = compact && pending === null && !lingering
+    // These transitions are in CSS, so they would otherwise also run on the
+    // first paint, sliding the icon and the box into place after the window is
+    // shown.
+    if (!animate) {
+      button.style.transition = 'none'
+      if (scene) scene.style.transition = 'none'
+    }
     button.classList.toggle('requested', pending !== null)
-    // The scene's transition is in CSS, so it would also run on the first
-    // paint, sliding the icon into position after the window is shown.
-    if (!animate && scene) scene.style.transition = 'none'
+    if (fullWidth !== null) {
+      button.style.width = `${collapsed ? compactWidth : fullWidth}px`
+    }
     icon.classList.toggle('dive', diving)
-    if (!animate && scene) {
+    if (!animate) {
       flushLayout()
-      scene.style.transition = ''
+      button.style.transition = ''
+      if (scene) scene.style.transition = ''
     }
     // textContent, not innerHTML: locale files take contributions
     tip.textContent = pending ? texts.pendingTip : texts.restingTip
-    morph.set(pending ? texts.pending : texts.resting, animate)
+    morph.set(collapsed ? '' : (pending ? texts.pending : texts.resting), animate)
+  }
+
+  // called ten times a second by the break's draw loop, so it has to settle
+  const setCompact = (next) => {
+    if (next === compact) return
+    compact = next
+    // the label is staying, so there is nothing left to pause before
+    if (!compact) stopLingering()
+    render(true)
   }
 
   // Without `profile` this toggles: asks for the other mode, or cancels one
@@ -76,7 +120,19 @@ async function setupSwitchModeButton ({ document, settings, i18next, breaks }) {
   breaks.onProfileSwitchPending((profile) => {
     const next = profile || null
     if (next === pending) return
+    // a cancel pauses on the resting label on its way out; asking for another
+    // switch during that pause ends it, since the label is staying either way
+    const cancelled = next === null && pending !== null
     pending = next
+    stopLingering()
+    if (cancelled && compact) {
+      lingering = true
+      linger = schedule(() => {
+        linger = null
+        lingering = false
+        render(true)
+      }, MORPH_MS + LINGER_MS)
+    }
     render(true)
   })
 
@@ -89,11 +145,11 @@ async function setupSwitchModeButton ({ document, settings, i18next, breaks }) {
       new Promise(resolve => setTimeout(resolve, 500))
     ])
   }
-  fixWidth()
+  measure()
   render(false)
   button.onclick = () => request()
-  return request
+  return { request, setCompact }
 }
 
-export { setupSwitchModeButton }
+export { setupSwitchModeButton, LINGER_MS, MORPH_MS }
 export default setupSwitchModeButton

@@ -2,6 +2,7 @@ import HtmlTranslate from './utils/htmlTranslate.js'
 import applyBreakHealthEffect from './utils/breakHealthEffect.js'
 import createRunOnce from './utils/runOnce.js'
 import setupSwitchModeButton from './utils/switchModeButton.js'
+import setupBreakActionButton from './utils/breakActionButton.js'
 import setupSwitchModeGesture from './utils/switchModeGesture.js'
 import './platform.js'
 
@@ -29,17 +30,22 @@ window.onload = async (event) => {
 
   const runOnce = createRunOnce()
 
-  document.querySelector('#close').onclick = runOnce(() => window.breaks.finishBreak(manualAwaiting))
-
-  document.querySelector('#postpone').onclick = runOnce(() => window.breaks.postponeBreak())
-
   // not a runOnce action: it takes effect once the break ends, and leaves the
   // window open in the meantime
-  const requestSwitchMode = await setupSwitchModeButton({
+  const { request: requestSwitchMode, setCompact } = await setupSwitchModeButton({
     document,
     settings: window.settings,
     i18next: window.i18next,
     breaks: window.breaks
+  })
+
+  // after the switch mode button, which waits for the real fonts: both measure
+  // their labels, and one measured in a fallback face comes out the wrong width
+  const setBreakAction = await setupBreakActionButton({
+    document,
+    i18next: window.i18next,
+    onPostpone: runOnce(() => window.breaks.postponeBreak()),
+    onSkip: runOnce(() => window.breaks.finishBreak(manualAwaiting))
   })
 
   setupSwitchModeGesture({
@@ -70,8 +76,6 @@ window.onload = async (event) => {
 
   const progress = document.querySelector('#progress')
   const progressTime = document.querySelector('#progress-time')
-  const postponeElement = document.querySelector('#postpone')
-  const closeElement = document.querySelector('#close')
   const manualFinishElement = document.querySelector('#finish')
   document.body.classList.add(mainColor.substring(1))
   document.body.style.backgroundColor = backgroundColor
@@ -125,15 +129,15 @@ window.onload = async (event) => {
       if (passed < duration) {
         const passedPercent = passed / duration * 100
         if (window.utils.canPostpone(postpone, passedPercent, postponePercent)) {
-          postponeElement.classList.remove('hidden')
+          setBreakAction('postpone')
+        } else if (window.utils.canSkip(strictMode, postpone, passedPercent, postponePercent)) {
+          setBreakAction('skip')
         } else {
-          postponeElement.classList.add('hidden')
+          setBreakAction(null)
         }
-        if (window.utils.canSkip(strictMode, postpone, passedPercent, postponePercent)) {
-          closeElement.classList.remove('hidden')
-        } else {
-          closeElement.classList.add('hidden')
-        }
+        // read from the clock rather than canPostpone, which is false for the
+        // whole of a break that cannot be postponed at all
+        setCompact(passedPercent > postponePercent)
         drawProgress()
         if (secondChanged) {
           progressTime.innerHTML = await window.utils.formatTimeRemaining(duration - passed, locale)
@@ -155,8 +159,7 @@ window.onload = async (event) => {
     manualAwaiting = true
     progress.value = 0
     progressTime.classList.remove('hidden')
-    postponeElement.classList.add('hidden')
-    closeElement.classList.add('hidden')
+    setBreakAction(null)
     manualFinishElement.classList.remove('hidden')
     progressTime.innerHTML = await window.utils.formatElapsedDuration(Date.now() - started, locale)
   })

@@ -28,7 +28,9 @@ also maintains is a future merge conflict, so:
 - `app/utils/profiles.js` — the two profiles and how one is applied
 - `app/utils/switchModeButton.js` — the break screen's switch control
 - `app/utils/switchModeGesture.js` — the two finger swipe
-- `app/utils/morphText.js` — the label transition
+- `app/utils/morphText.js` — the label transition, shared by both buttons below
+- `app/utils/breakActionButton.js` — presents upstream's Postpone and Skip
+  anchors as one button whose label morphs between them
 - `app/utils/indicatorColor.js` — the menu bar dot's colour
 - `app/utils/trayIconRenderer.js` — compositing that dot into the tray icon
 - `app/utils/modeScene.js` — the Dive/Surface icon, shared by both drawers

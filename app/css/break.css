@@ -109,27 +109,64 @@ body.break-health-mode {
 }
 
 /* The label and the scene move as one object: same direction, same duration,
-   same curve, started in the same frame. The box is a fixed size, so changing
-   state never shifts the buttons around it. */
-#switch-mode {
-  --switch-mode-duration: 420ms;
-  --switch-mode-easing: cubic-bezier(0.4, 0, 0.2, 1);
+   same curve, started in the same frame. Both buttons share that timing, so
+   changes landing together read as one movement. Each box is a fixed size
+   while it has something to say, so changing state never shifts the buttons
+   around it. */
+#switch-mode,
+#postpone {
+  --morph-duration: 420ms;
+  --morph-easing: cubic-bezier(0.4, 0, 0.2, 1);
 
   justify-content: center;
-  transition: opacity var(--switch-mode-duration) var(--switch-mode-easing);
 }
 
-.switch-mode-label {
+#switch-mode {
+  transition:
+    opacity var(--morph-duration) var(--morph-easing),
+    width var(--morph-duration) var(--morph-easing);
+}
+
+/* The negative margin cancels the row's gap as the button collapses, so the
+   buttons either side close up rather than leaving a hole. No `overflow`
+   here: it would clip the tooltip. */
+#postpone {
+  transition:
+    margin-right var(--morph-duration) var(--morph-easing),
+    opacity var(--morph-duration) var(--morph-easing),
+    width var(--morph-duration) var(--morph-easing);
+}
+
+.switch-mode-label,
+.break-action-label {
   align-items: center;
   display: inline-flex;
   white-space: pre;
+}
+
+/* a fixed box the two icons share, so they cross-fade in place */
+.break-action-icons {
+  flex: none;
+  height: 20px;
+  position: relative;
+  width: 20px;
+}
+
+/* scoped past `.breaks > :nth-child(2) > a img`, which is more specific and
+   would cross-fade the icons faster than the label beside them */
+.breaks > :nth-child(2) .break-action-icon {
+  left: 0;
+  position: absolute;
+  top: 0;
+  transition: opacity var(--morph-duration) var(--morph-easing);
 }
 
 /* Only the run that differs between the two labels animates; its width carries
    everything after it sideways, icon included. The padding gives the mask
    somewhere to fade, and the negative margin takes that space back out of the
    layout so the tail is not pushed along. */
-.switch-mode-label .changed {
+.switch-mode-label .changed,
+.break-action-label .changed {
   --edge: 7px;
 
   box-sizing: content-box;
@@ -141,16 +178,17 @@ body.break-health-mode {
   overflow: hidden;
   padding: 0 var(--edge);
   position: relative;
-  transition: width var(--switch-mode-duration) var(--switch-mode-easing);
+  transition: width var(--morph-duration) var(--morph-easing);
 }
 
-.switch-mode-label .changed > span {
+.switch-mode-label .changed > span,
+.break-action-label .changed > span {
   left: var(--edge);
   position: absolute;
   top: 50%;
   transition:
-    opacity var(--switch-mode-duration) var(--switch-mode-easing),
-    transform var(--switch-mode-duration) var(--switch-mode-easing);
+    opacity var(--morph-duration) var(--morph-easing),
+    transform var(--morph-duration) var(--morph-easing);
 }
 
 /* this tip names a gesture rather than a keyboard shortcut, so it needs more
@@ -161,7 +199,8 @@ body.break-health-mode {
   width: 220px;
 }
 
-.switch-mode-label .measure {
+.switch-mode-label .measure,
+.break-action-label .measure {
   position: absolute;
   visibility: hidden;
   white-space: pre;
@@ -178,7 +217,7 @@ body.break-health-mode {
 }
 
 .switch-mode-icon .scene {
-  transition: transform var(--switch-mode-duration) var(--switch-mode-easing);
+  transition: transform var(--morph-duration) var(--morph-easing);
 }
 
 /* far enough that the circle clears the top fade entirely */
